@@ -49,7 +49,7 @@ public sealed class ReaderService(
     private Guid _profileId;
     private BookProgress? _progress;
     private ITimer? _saveTimer;
-    private bool _isDirty;
+    private volatile bool _isDirty;
     private int _isSaving;
 
     private CancellationTokenSource? _calcCts;
