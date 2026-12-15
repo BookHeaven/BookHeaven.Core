@@ -72,27 +72,15 @@ public sealed class ReaderService(
         await readerSettingsService.LoadSettings(profileId);
 
         var getBook = await sender.Send(new GetBook.Query { BookId = bookId });
-        if(getBook.IsFailure)
-        {
-            TransitionFlowTo(ReaderFlowState.Initialized);
-            return Result.Failure(getBook.Error);
-        }
+        if (getBook.IsFailure) return FailInitialization(getBook.Error);
         var book = getBook.Value;
 
         var getProgress = await sender.Send(new GetBookProgressByProfile.Query(bookId, profileId));
-        if(getProgress.IsFailure)
-        {
-            TransitionFlowTo(ReaderFlowState.Initialized);
-            return Result.Failure(getProgress.Error);
-        }
+        if (getProgress.IsFailure) return FailInitialization(getProgress.Error);
         _progress = getProgress.Value;
 
         var getAnnotations = await annotationService.InitializeAsync(bookId, profileId);
-        if (getAnnotations.IsFailure)
-        {
-            TransitionFlowTo(ReaderFlowState.Initialized);
-            return Result.Failure(getAnnotations.Error);
-        }
+        if (getAnnotations.IsFailure) return FailInitialization(getAnnotations.Error);
 
         // Debounced auto-save: a navigation marks the progress dirty and the timer
         // persists it at most once per interval, so rapid page turns don't hit the
@@ -111,6 +99,12 @@ public sealed class ReaderService(
         return Result.Success();
     }
 
+    private Result FailInitialization(Error error)
+    {
+        TransitionFlowTo(ReaderFlowState.Initialized);
+        return Result.Failure(error);
+    }
+
     public async Task<bool> AdvanceViewAsync()
     {
         var viewAdapter = _viewAdapter
@@ -123,64 +117,16 @@ public sealed class ReaderService(
             switch (FlowState)
             {
                 case ReaderFlowState.Initialized:
-                {
-                    var context = await viewAdapter.GetReaderContextAsync();
-                    await LoadCachedPagesAsync(context);
-                    if (State?.PagesPerChapter.Length > 0)
-                    {
-                        NavigateToInitialPage();
-                    }
-                    else
-                    {
-                        await UpdateTotalPagesAsync(context);
-                    }
-
-                    _assetLoadToken = Guid.NewGuid();
-                    TransitionFlowTo(ReaderFlowState.WaitingForInitialAssets);
+                    await InitializeViewAsync(viewAdapter);
                     return true;
-                }
 
-                case ReaderFlowState.WaitingForInitialAssets:
-                case ReaderFlowState.WaitingForChapterAssets:
-                {
-                    var assetLoadToken = _assetLoadToken;
-                    await viewAdapter.WaitForAssetsToLoadAsync();
-                    if (assetLoadToken != _assetLoadToken || !IsWaitingForAssets(FlowState))
-                    {
-                        return true;
-                    }
-
-                    if (PageCalculationState != ReaderPageCalculationState.Ready) return true;
-
-                    await viewAdapter.RestoreHighlightsAsync();
-                    if (assetLoadToken != _assetLoadToken || !IsWaitingForAssets(FlowState))
-                    {
-                        return true;
-                    }
-
-                    TransitionFlowTo(ReaderFlowState.Ready);
+                case ReaderFlowState.WaitingForInitialAssets or ReaderFlowState.WaitingForChapterAssets:
+                    await WaitForChapterAssetsAsync(viewAdapter);
                     return true;
-                }
 
                 case ReaderFlowState.Ready when _recountState == ReaderRecountState.Requested:
-                {
-                    TransitionRecountTo(ReaderRecountState.None);
-                    var calculationCompleted = false;
-                    try
-                    {
-                        var context = await viewAdapter.GetReaderContextAsync();
-                        await UpdateTotalPagesAsync(context);
-                        calculationCompleted = true;
-                        return true;
-                    }
-                    finally
-                    {
-                        if (!calculationCompleted && _recountState == ReaderRecountState.None)
-                        {
-                            TransitionRecountTo(ReaderRecountState.Requested);
-                        }
-                    }
-                }
+                    await RecountPagesAsync(viewAdapter);
+                    return true;
 
                 default:
                     return false;
@@ -192,14 +138,61 @@ public sealed class ReaderService(
         }
     }
 
+    private async Task InitializeViewAsync(IReaderViewAdapter viewAdapter)
+    {
+        var context = await viewAdapter.GetReaderContextAsync();
+        await LoadCachedPagesAsync(context);
+        if (State?.PagesPerChapter.Length > 0)
+        {
+            NavigateToInitialPage();
+        }
+        else
+        {
+            await UpdateTotalPagesAsync(context);
+        }
+
+        InvalidateAssetLoad();
+    }
+
+    private async Task WaitForChapterAssetsAsync(IReaderViewAdapter viewAdapter)
+    {
+        var assetLoadToken = _assetLoadToken;
+        await viewAdapter.WaitForAssetsToLoadAsync();
+        if (IsAssetWaitStale(assetLoadToken) || PageCalculationState != ReaderPageCalculationState.Ready) return;
+
+        await viewAdapter.RestoreHighlightsAsync();
+        if (IsAssetWaitStale(assetLoadToken)) return;
+
+        TransitionFlowTo(ReaderFlowState.Ready);
+    }
+
+    private async Task RecountPagesAsync(IReaderViewAdapter viewAdapter)
+    {
+        TransitionRecountTo(ReaderRecountState.None);
+        var calculationCompleted = false;
+        try
+        {
+            var context = await viewAdapter.GetReaderContextAsync();
+            await UpdateTotalPagesAsync(context);
+            calculationCompleted = true;
+        }
+        finally
+        {
+            // Re-queue the recount when it failed so the next advance retries it.
+            if (!calculationCompleted && _recountState == ReaderRecountState.None)
+            {
+                TransitionRecountTo(ReaderRecountState.Requested);
+            }
+        }
+    }
+
     public void RequestPageRecount()
     {
-        if (PageCalculationState is
-            ReaderPageCalculationState.CalculatingInitialPages or ReaderPageCalculationState.RecalculatingPages)
+        if (IsCalculatingPages)
         {
             TransitionRecountTo(ReaderRecountState.RequestedDuringCalculation);
         }
-        else if (_recountState == ReaderRecountState.None)
+        else
         {
             TransitionRecountTo(ReaderRecountState.Requested);
         }
@@ -274,14 +267,14 @@ public sealed class ReaderService(
         }
         finally
         {
-            if (ReferenceEquals(_calcCts, cts))
-                _calcCts = null;
+            if (ReferenceEquals(_calcCts, cts)) _calcCts = null;
             if (_recountState == ReaderRecountState.RequestedDuringCalculation)
             {
                 TransitionRecountTo(ReaderRecountState.Requested);
             }
+            var isInitialCalculation = calculationState == ReaderPageCalculationState.CalculatingInitialPages;
             TransitionPageCalculationTo(
-                FlowState == ReaderFlowState.Uninitialized || calculationState == ReaderPageCalculationState.CalculatingInitialPages
+                FlowState == ReaderFlowState.Uninitialized || isInitialCalculation
                     ? ReaderPageCalculationState.NotStarted
                     : ReaderPageCalculationState.Ready);
             cts.Dispose();
@@ -293,28 +286,30 @@ public sealed class ReaderService(
         return columnCount <= 1 ? columnCounts : columnCounts.Select(columns => (columns + columnCount - 1) / columnCount).ToArray();
     }
 
-    private void NavigateTo(int page, int chapter)
-    {
-        if(State is null) return;
-        ChangeChapter(chapter, page);
-    }
-
     private void ChangeChapter(int chapter, int page)
     {
         State!.SetChapterAndPage(chapter, page);
         annotationService.SetChapter(chapter, State.ChapterTitle);
         MarkDirty();
+        InvalidateAssetLoad();
+        OnChapterChanged?.Invoke();
+    }
+
+    /// <summary>
+    /// Invalidates any in-flight asset wait and moves the flow into the matching
+    /// waiting state so the new chapter's assets are loaded before going Ready.
+    /// </summary>
+    private void InvalidateAssetLoad()
+    {
+        _assetLoadToken = Guid.NewGuid();
         if (FlowState is ReaderFlowState.Initialized or ReaderFlowState.WaitingForInitialAssets)
         {
-            _assetLoadToken = Guid.NewGuid();
             TransitionFlowTo(ReaderFlowState.WaitingForInitialAssets);
         }
         else if (FlowState is ReaderFlowState.Ready or ReaderFlowState.WaitingForChapterAssets)
         {
-            _assetLoadToken = Guid.NewGuid();
             TransitionFlowTo(ReaderFlowState.WaitingForChapterAssets);
         }
-        OnChapterChanged?.Invoke();
     }
 
     private void MarkDirty()
@@ -337,7 +332,7 @@ public sealed class ReaderService(
         }
 
         _progress?.StartDate ??= DateTimeOffset.Now;
-        NavigateTo(targetPage, targetChapter);
+        ChangeChapter(targetChapter, targetPage);
         State.StartTimer();
         TransitionPageCalculationTo(ReaderPageCalculationState.Ready);
     }
@@ -356,18 +351,18 @@ public sealed class ReaderService(
     {
         if (FlowState == nextState) return;
 
-        var transitionAllowed = nextState == ReaderFlowState.Uninitialized ||
-            (FlowState, nextState) switch
-            {
-                (ReaderFlowState.Uninitialized, ReaderFlowState.Initialized) => true,
-                (ReaderFlowState.Initialized, ReaderFlowState.WaitingForInitialAssets) => true,
-                (ReaderFlowState.WaitingForInitialAssets, ReaderFlowState.Ready) => true,
-                (ReaderFlowState.Ready, ReaderFlowState.WaitingForChapterAssets) => true,
-                (ReaderFlowState.WaitingForChapterAssets, ReaderFlowState.Ready) => true,
-                _ => false
-            };
+        var isAllowed = (FlowState, nextState) switch
+        {
+            (_, ReaderFlowState.Uninitialized) => true,
+            (ReaderFlowState.Uninitialized, ReaderFlowState.Initialized) => true,
+            (ReaderFlowState.Initialized, ReaderFlowState.WaitingForInitialAssets) => true,
+            (ReaderFlowState.WaitingForInitialAssets, ReaderFlowState.Ready) => true,
+            (ReaderFlowState.Ready, ReaderFlowState.WaitingForChapterAssets) => true,
+            (ReaderFlowState.WaitingForChapterAssets, ReaderFlowState.Ready) => true,
+            _ => false
+        };
 
-        if (!transitionAllowed)
+        if (!isAllowed)
         {
             throw new InvalidOperationException($"Invalid reader flow transition: {FlowState} -> {nextState}.");
         }
@@ -379,18 +374,17 @@ public sealed class ReaderService(
     {
         if (PageCalculationState == nextState) return;
 
-        var transitionAllowed = nextState == ReaderPageCalculationState.NotStarted ||
-            (PageCalculationState, nextState) switch
-            {
-                (ReaderPageCalculationState.NotStarted, ReaderPageCalculationState.CalculatingInitialPages) => true,
-                (ReaderPageCalculationState.NotStarted, ReaderPageCalculationState.Ready) => true,
-                (ReaderPageCalculationState.CalculatingInitialPages, ReaderPageCalculationState.NotStarted) => true,
-                (ReaderPageCalculationState.Ready, ReaderPageCalculationState.RecalculatingPages) => true,
-                (ReaderPageCalculationState.RecalculatingPages, ReaderPageCalculationState.Ready) => true,
-                _ => false
-            };
+        var isAllowed = (PageCalculationState, nextState) switch
+        {
+            (_, ReaderPageCalculationState.NotStarted) => true,
+            (ReaderPageCalculationState.NotStarted, ReaderPageCalculationState.CalculatingInitialPages) => true,
+            (ReaderPageCalculationState.NotStarted, ReaderPageCalculationState.Ready) => true,
+            (ReaderPageCalculationState.Ready, ReaderPageCalculationState.RecalculatingPages) => true,
+            (ReaderPageCalculationState.RecalculatingPages, ReaderPageCalculationState.Ready) => true,
+            _ => false
+        };
 
-        if (!transitionAllowed)
+        if (!isAllowed)
         {
             throw new InvalidOperationException(
                 $"Invalid page calculation transition: {PageCalculationState} -> {nextState}.");
@@ -403,17 +397,17 @@ public sealed class ReaderService(
     {
         if (_recountState == nextState) return;
 
-        var transitionAllowed = nextState == ReaderRecountState.None ||
-            (_recountState, nextState) switch
-            {
-                (ReaderRecountState.None, ReaderRecountState.Requested) => true,
-                (ReaderRecountState.None, ReaderRecountState.RequestedDuringCalculation) => true,
-                (ReaderRecountState.Requested, ReaderRecountState.RequestedDuringCalculation) => true,
-                (ReaderRecountState.RequestedDuringCalculation, ReaderRecountState.Requested) => true,
-                _ => false
-            };
+        var isAllowed = (_recountState, nextState) switch
+        {
+            (_, ReaderRecountState.None) => true,
+            (ReaderRecountState.None, ReaderRecountState.Requested) => true,
+            (ReaderRecountState.None, ReaderRecountState.RequestedDuringCalculation) => true,
+            (ReaderRecountState.Requested, ReaderRecountState.RequestedDuringCalculation) => true,
+            (ReaderRecountState.RequestedDuringCalculation, ReaderRecountState.Requested) => true,
+            _ => false
+        };
 
-        if (!transitionAllowed)
+        if (!isAllowed)
         {
             throw new InvalidOperationException($"Invalid page recount transition: {_recountState} -> {nextState}.");
         }
@@ -424,59 +418,56 @@ public sealed class ReaderService(
     private static bool IsWaitingForAssets(ReaderFlowState state) =>
         state is ReaderFlowState.WaitingForInitialAssets or ReaderFlowState.WaitingForChapterAssets;
 
+    private bool IsAssetWaitStale(Guid assetLoadToken) =>
+        assetLoadToken != _assetLoadToken || !IsWaitingForAssets(FlowState);
+
     public void NavigateToChapter(TocEntry tocEntry)
     {
         if(State is null) return;
         var chapter = State?.Ebook!.Content.Chapters.Index().FirstOrDefault(i => i.Item.Identifier == tocEntry.Id);
         if(chapter?.Item is null) return;
-        NavigateTo(1, chapter.Value.Index);
+        ChangeChapter(chapter.Value.Index, 1);
     }
 
-    public void NextPage()
+    public void NextPage() => MovePage(1);
+
+    public void PreviousPage() => MovePage(-1);
+
+    private void MovePage(int direction)
     {
         if (State is null || State.TotalPages <= 0) return;
-        if (State.PageNumber < State.TotalPages)
+
+        var targetPage = State.PageNumber + direction;
+        if (targetPage >= 1 && targetPage <= State.TotalPages)
         {
-            State.SetChapterAndPage(State.ChapterNumber, State.PageNumber + 1);
-            MarkDirty();
-            OnPageChanged?.Invoke();
+            SetPageWithinChapter(targetPage);
             return;
         }
 
-        if(State.ChapterNumber == State.TotalChapters - 1) return;
+        var targetChapter = State.ChapterNumber + direction;
+        if (targetChapter < 0 || targetChapter >= State.TotalChapters) return;
 
-        ChangeChapter(State.ChapterNumber + 1, 1);
+        var targetPageNumber = direction > 0 ? 1 : State.PagesPerChapter.ElementAtOrDefault(targetChapter);
+        ChangeChapter(targetChapter, targetPageNumber);
         OnTotalPagesChanged?.Invoke();
     }
 
-    public void PreviousPage()
+    private void SetPageWithinChapter(int pageNumber)
     {
-        if (State is null || State.TotalPages <= 0) return;
-        if (State.PageNumber > 1)
-        {
-            State.SetChapterAndPage(State.ChapterNumber, State.PageNumber - 1);
-            MarkDirty();
-            OnPageChanged?.Invoke();
-            return;
-        }
-
-        if(State.ChapterNumber == 0) return;
-
-        ChangeChapter(State.ChapterNumber - 1, State.PagesPerChapter.ElementAtOrDefault(State.ChapterNumber - 1));
-        OnTotalPagesChanged?.Invoke();
+        State!.SetChapterAndPage(State.ChapterNumber, pageNumber);
+        MarkDirty();
+        OnPageChanged?.Invoke();
     }
 
     public void NextChapter()
     {
-        if (State is null) return;
-        if (State.ChapterNumber >= State.TotalChapters - 1) return;
+        if (State is null || State.ChapterNumber >= State.TotalChapters - 1) return;
         ChangeChapter(State.ChapterNumber + 1, 1);
     }
 
     public void PreviousChapter()
     {
-        if (State is null) return;
-        if (State.ChapterNumber <= 0) return;
+        if (State is null || State.ChapterNumber <= 0) return;
         ChangeChapter(State.ChapterNumber - 1, 1);
     }
 
@@ -518,27 +509,16 @@ public sealed class ReaderService(
     public bool NavigateToAnnotation(BookAnnotation annotation)
     {
         var chapters = State?.Ebook?.Content.Chapters;
-        if (State is null || chapters is null || chapters.Count == 0) return false;
+        if (State is null || chapters is null) return false;
+        if (annotation.ChapterIndex < 0 || annotation.ChapterIndex >= chapters.Count) return false;
 
-        var targetChapterIndex = -1;
-
-        if (annotation.ChapterIndex < chapters.Count)
+        if (annotation.ChapterIndex != State.ChapterNumber)
         {
-            targetChapterIndex = annotation.ChapterIndex;
-        }
-
-        if (targetChapterIndex < 0 || targetChapterIndex >= chapters.Count) return false;
-
-        var chapterChanged = targetChapterIndex != State.ChapterNumber;
-        if (chapterChanged)
-        {
-            ChangeChapter(targetChapterIndex, 1);
+            ChangeChapter(annotation.ChapterIndex, 1);
         }
         else
         {
-            State.SetChapterAndPage(targetChapterIndex, 1);
-            MarkDirty();
-            OnPageChanged?.Invoke();
+            SetPageWithinChapter(1);
         }
         return true;
     }
@@ -551,9 +531,7 @@ public sealed class ReaderService(
         var targetPageNumber = Math.Clamp(pageNumber, 1, Math.Max(1, pageCount));
         if (State.PageNumber == targetPageNumber) return;
 
-        State.SetChapterAndPage(State.ChapterNumber, targetPageNumber);
-        MarkDirty();
-        OnPageChanged?.Invoke();
+        SetPageWithinChapter(targetPageNumber);
     }
 
     public void Dispose()
@@ -566,7 +544,7 @@ public sealed class ReaderService(
         _profileId = Guid.Empty;
         _progress = null;
         _viewAdapter = null;
-        _assetLoadToken = Guid.NewGuid();
+        InvalidateAssetLoad();
         annotationService.Clear();
         // Waiting here also guarantees an in-flight save (whose state was already
         // captured locally) completes before the service is torn down.
@@ -574,6 +552,5 @@ public sealed class ReaderService(
         _saveTimer = null;
         _calcCts?.Cancel();
         readerSettingsService.Dispose();
-        GC.SuppressFinalize(this);
     }
 }
