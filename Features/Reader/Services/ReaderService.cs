@@ -324,20 +324,18 @@ public sealed class ReaderService(
 
     private void NavigateToInitialPage()
     {
-        if(State is null) return;
-        var targetChapter = _progress?.Chapter ?? 0;
-        var targetPage = 1;
-        var chapterPageCount = State.PagesPerChapter.ElementAtOrDefault(targetChapter);
+        if (State is null) return;
 
-        targetChapter = Math.Clamp(targetChapter, 0, State.TotalChapters - 1);
-        if (_progress?.ChapterProgress > 0)
+        // Clamp the saved chapter first so its page count is read from a valid index.
+        var targetChapter = Math.Clamp(_progress?.Chapter ?? 0, 0, Math.Max(0, State.TotalChapters - 1));
+        var chapterPageCount = State.PagesPerChapter.ElementAtOrDefault(targetChapter);
+        var targetPage = 1;
+
+        if (chapterPageCount > 0 && _progress?.ChapterProgress > 0)
         {
-            targetPage = (int)Math.Round(_progress.ChapterProgress * chapterPageCount);
+            targetPage = Math.Clamp((int)Math.Round(_progress.ChapterProgress * chapterPageCount), 1, chapterPageCount);
         }
-        if (chapterPageCount > 0)
-        {
-            targetPage = Math.Clamp(targetPage, 1, chapterPageCount);
-        }
+
         _progress?.StartDate ??= DateTimeOffset.Now;
         NavigateTo(targetPage, targetChapter);
         State.StartTimer();
