@@ -7,6 +7,8 @@ public static class CoreGlobals
     public static IReadOnlyList<string> SupportedFormats { get; } =
     [
         ".epub",
-        ".pdf"
+        ".pdf",
+        ".cbz",
+        ".cb7"
     ];
 }

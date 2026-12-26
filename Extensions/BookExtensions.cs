@@ -42,7 +42,9 @@ public static class BookExtensions
 		    book.Title = updatedBook.Title;
 		    book.AuthorId = updatedBook.AuthorId;
 		    book.SeriesId = updatedBook.SeriesId;
+		    book.Volume = updatedBook.Volume;
 		    book.SeriesIndex = updatedBook.SeriesIndex;
+		    book.ReadingDirection = updatedBook.ReadingDirection;
 		    book.Publisher = updatedBook.Publisher;
 		    book.PublishedDate = updatedBook.PublishedDate;
 		    book.Description = updatedBook.Description;
@@ -59,7 +61,7 @@ public static class BookExtensions
     {
 	    public IEnumerable<Book> ApplyDefaultSorting()
 	    {
-		    return books.OrderBy(b => b.Author?.Name).ThenBy(b => b.Series?.Name).ThenBy(b => b.SeriesIndex);
+		    return books.OrderBy(b => b.Author?.Name).ThenBy(b => b.Series?.Name).ThenBy(b => b.Volume).ThenBy(b => b.SeriesIndex);
 	    }
 
 	    public IEnumerable<Book> ApplyCollectionFilter(Collection collection)

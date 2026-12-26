@@ -9,6 +9,7 @@ public partial class DatabaseContext(DbContextOptions<DatabaseContext> options) 
     public DbSet<Book> Books { get; set; }
     public DbSet<Series> Series { get; set; }
     public DbSet<Author> Authors { get; set; }
+    public DbSet<BookCredit> BookCredits { get; set; }
     public DbSet<BookProgress> BooksProgress { get; set; }
     public DbSet<ReadingHistoryEntry> ReadingHistory { get; set; }
     public DbSet<BookAnnotation> BookAnnotations { get; set; }

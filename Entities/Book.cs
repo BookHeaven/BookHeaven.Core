@@ -14,6 +14,7 @@ public partial class Book : BaseEntity
     public string? Title { get; set; }
     public Guid? AuthorId { get; set; }
     public Guid? SeriesId { get; set; }
+    public decimal? Volume { get; set; }
     public decimal? SeriesIndex { get; set; }
     public string? Publisher { get; set; }
     public DateTime? PublishedDate { get; set; }
@@ -24,12 +25,14 @@ public partial class Book : BaseEntity
     public string? UUID { get; set; }
     public string? Language { get; set; }
     public EbookFormat Format { get; set; } = EbookFormat.Epub;
+    public ReadingDirection ReadingDirection { get; set; } = ReadingDirection.LeftToRight;
     public string FileHash { get; set; } = null!;
     
     public Author? Author { get; set; }
     public Series? Series { get; set; }
     
     public virtual List<Tag> Tags { get; set; } = [];
+    public virtual List<BookCredit> Credits { get; set; } = [];
 
     [JsonIgnore]
     public virtual List<BookProgress> Progresses { get; set; } = [];

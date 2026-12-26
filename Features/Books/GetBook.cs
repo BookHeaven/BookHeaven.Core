@@ -31,6 +31,8 @@ public static class GetBook
                 .Include(b => b.Author)
                 .Include(b => b.Series)
                 .Include(b => b.Tags)
+                .Include(b => b.Credits)
+                    .ThenInclude(c => c.Author)
                 .AsSplitQuery()
                 .FirstOrDefaultAsync(x => 
                     (request.BookId != null && x.BookId == request.BookId) || 

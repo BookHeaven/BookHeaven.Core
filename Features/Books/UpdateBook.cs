@@ -38,6 +38,34 @@ public static class UpdateBook
                 book.Series = request.Book.Series;
             }
 
+            var existingCredits = await context.BookCredits
+                .Where(c => c.BookId == book.BookId)
+                .ToListAsync(cancellationToken);
+            foreach (var existingCredit in existingCredits)
+            {
+                context.BookCredits.Remove(existingCredit);
+            }
+
+            foreach (var credit in request.Book.Credits)
+            {
+                var author = credit.Author is not null && credit.Author.AuthorId != Guid.Empty
+                    ? await context.Authors.FirstOrDefaultAsync(a => a.AuthorId == credit.Author.AuthorId, cancellationToken)
+                    : null;
+                author ??= credit.Author;
+                if (author is null)
+                {
+                    continue;
+                }
+
+                book.Credits.Add(new BookCredit
+                {
+                    BookId = book.BookId,
+                    AuthorId = author.AuthorId,
+                    Author = author,
+                    Role = credit.Role
+                });
+            }
+
             try
             {
                 await context.SaveChangesAsync(cancellationToken);

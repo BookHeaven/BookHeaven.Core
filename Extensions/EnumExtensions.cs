@@ -22,6 +22,8 @@ public static class EnumExtensions
     {
         EbookFormat.Epub => ".epub",
         EbookFormat.Pdf => ".pdf",
+        EbookFormat.Cbz => ".cbz",
+        EbookFormat.Cb7 => ".cb7",
         _ => throw new ArgumentOutOfRangeException(nameof(format), format, null)
     };
     
@@ -29,6 +31,8 @@ public static class EnumExtensions
     {
         ".epub" => EbookFormat.Epub,
         ".pdf" => EbookFormat.Pdf,
+        ".cbz" => EbookFormat.Cbz,
+        ".cb7" => EbookFormat.Cb7,
         _ => throw new ArgumentOutOfRangeException(nameof(extension), extension, null)
     };
     
@@ -36,6 +40,8 @@ public static class EnumExtensions
     {
         EbookFormat.Epub => "application/epub+zip",
         EbookFormat.Pdf => "application/pdf",
+        EbookFormat.Cbz => "application/vnd.comicbook+zip",
+        EbookFormat.Cb7 => "application/x-cb7",
         _ => throw new ArgumentOutOfRangeException(nameof(format), format, null)
     };
 }

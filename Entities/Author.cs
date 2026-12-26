@@ -15,6 +15,8 @@ public partial class Author : BaseEntity
     public string? ImageUrl { get; set; }
     [JsonIgnore]
     public List<Book> Books { get; set; } = [];
+    [JsonIgnore]
+    public List<BookCredit> Credits { get; set; } = [];
 }
 
 internal class AuthorConfig : BaseEntityConfig<Author>

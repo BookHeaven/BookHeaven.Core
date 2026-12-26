@@ -32,6 +32,14 @@ public static class AddBook
                 context.Entry(request.Book.Series).State = EntityState.Unchanged;
             }
 
+            foreach (var credit in request.Book.Credits)
+            {
+                if (credit.Author is not null && context.Authors.Any(a => a.AuthorId == credit.Author.AuthorId))
+                {
+                    context.Entry(credit.Author).State = EntityState.Unchanged;
+                }
+            }
+
             if (request.Book.Tags.Count > 0)
             {
                 foreach (var tag in request.Book.Tags)
