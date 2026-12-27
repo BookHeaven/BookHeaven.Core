@@ -24,6 +24,9 @@ public sealed class ReaderCacheService(
         Path.Combine(GetBasePath(bookId), $"{PagesFilePrefix}{settingsHash}.cache");
     private string GetRegistryPath(Guid bookId) => Path.Combine(GetBasePath(bookId), RegistryFileName);
 
+    private string GetContentPath(Guid bookId) =>
+        Path.Combine(GetBasePath(bookId), "content.cache");
+
     public async Task<int[]> LoadCachedPagesAsync(Guid bookId, string hash)
     {
         var cachePath = GetPagesPath(bookId, hash);
@@ -102,14 +105,14 @@ public sealed class ReaderCacheService(
     
     public async Task CacheContentAsync(Guid bookId, Content content)
     {
-        var cachePath = Path.Combine(GetBasePath(bookId), "content.cache");
+        var cachePath = GetContentPath(bookId);
         var contentJson = JsonSerializer.Serialize(content);
         await WriteCompressedAsync(cachePath, contentJson);
     }
     
     public async Task<Content?> LoadCachedContentAsync(Guid bookId)
     {
-        var cachePath = Path.Combine(GetBasePath(bookId), "content.cache");
+        var cachePath = GetContentPath(bookId);
         if (!File.Exists(cachePath)) return null;
         var cacheContent = await ReadCompressedAsync(cachePath);
         if (cacheContent is null) return null;
