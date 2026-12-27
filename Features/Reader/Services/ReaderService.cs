@@ -26,6 +26,7 @@ public sealed class ReaderService(
     TimeProvider timeProvider) : IReaderService
 {
     private ReaderRecountState _recountState = ReaderRecountState.None;
+    private int _columnCount = 1;
 
     public ReaderState? State { get; private set; }
     private ReaderFlowState FlowState { get; set; } = ReaderFlowState.Uninitialized;
@@ -141,6 +142,7 @@ public sealed class ReaderService(
     private async Task InitializeViewAsync(IReaderViewAdapter viewAdapter)
     {
         var context = await viewAdapter.GetReaderContextAsync();
+        _columnCount = Math.Max(1, context.ColumnCount);
         await LoadCachedPagesAsync(context);
         if (State?.PagesPerChapter.Length > 0)
         {
@@ -173,6 +175,7 @@ public sealed class ReaderService(
         try
         {
             var context = await viewAdapter.GetReaderContextAsync();
+            _columnCount = Math.Max(1, context.ColumnCount);
             await UpdateTotalPagesAsync(context);
             calculationCompleted = true;
         }
@@ -200,7 +203,10 @@ public sealed class ReaderService(
 
     private async Task LoadCachedPagesAsync(ReaderContext readerContext)
     {
-        if (State is null || Settings is null) return;
+        if (State?.Ebook is null || Settings is null) return;
+        // Comics derive their pages straight from the archive, so cached DOM
+        // measurements are neither needed nor valid for them.
+        if (State.IsComic) return;
         var options = Settings.ToPageCalculatorOptions(readerContext);
         var cachedPages = await readerCacheService.LoadCachedPagesAsync(_bookId, options.CalculateHash());
         if (cachedPages.Length > 0)
@@ -255,11 +261,21 @@ public sealed class ReaderService(
         var options = Settings.ToPageCalculatorOptions(readerContext);
         try
         {
-            var pages = await pageCalculator.CalculatePagesAsync(State.Ebook, options, cts.Token);
-            var pageCounts = ToPagesPerChapter(pages, options.ColumnCount);
+            int[] pageCounts;
+            if (State.IsComic)
+            {
+                // Comic pages are discrete and their count is known upfront, so the
+                // DOM-based page calculator (and its page cache) is not needed.
+                pageCounts = ComicPagesPerChapter(State.Ebook.Pages, options.ColumnCount);
+            }
+            else
+            {
+                var pages = await pageCalculator.CalculatePagesAsync(State.Ebook, options, cts.Token);
+                pageCounts = ToPagesPerChapter(pages, options.ColumnCount);
+                _ = readerCacheService.SaveCachedPagesAsync(_bookId, _profileId, options.CalculateHash(), State.PagesPerChapter);
+            }
             State.SetPagesPerChapter(pageCounts);
             OnTotalPagesChanged?.Invoke();
-            _ = readerCacheService.SaveCachedPagesAsync(_bookId, _profileId, options.CalculateHash(), State.PagesPerChapter);
         }
         catch (OperationCanceledException) when (cts.IsCancellationRequested)
         {
@@ -284,6 +300,12 @@ public sealed class ReaderService(
     private static int[] ToPagesPerChapter(int[] columnCounts, int columnCount)
     {
         return columnCount <= 1 ? columnCounts : columnCounts.Select(columns => (columns + columnCount - 1) / columnCount).ToArray();
+    }
+
+    private static int[] ComicPagesPerChapter(int pageCount, int columnCount)
+    {
+        var spreadCount = Math.Max(1, (int)Math.Ceiling(pageCount / (double)Math.Max(1, columnCount)));
+        return [spreadCount];
     }
 
     private void ChangeChapter(int chapter, int page)
@@ -426,7 +448,21 @@ public sealed class ReaderService(
         if(State is null) return;
         var chapter = State?.Ebook!.Content.Chapters.Index().FirstOrDefault(i => i.Item.Identifier == tocEntry.Id);
         if(chapter?.Item is null) return;
-        ChangeChapter(chapter.Value.Index, 1);
+        ChangeChapter(chapter.Value.Index, ResolveChapterPage(tocEntry, chapter.Value.Index));
+    }
+
+    /// <summary>
+    /// Computes the spread page to open when a table of contents entry targets a
+    /// specific page within its chapter (like each comic page). Entries without a
+    /// page target always open at the first spread.
+    /// </summary>
+    private int ResolveChapterPage(TocEntry tocEntry, int chapterIndex)
+    {
+        if (tocEntry.Page is not { } targetPage || targetPage <= 1) return 1;
+
+        var page = (int)Math.Ceiling(targetPage / (double)_columnCount);
+        var chapterPageCount = State!.PagesPerChapter.ElementAtOrDefault(chapterIndex);
+        return chapterPageCount > 0 ? Math.Clamp(page, 1, chapterPageCount) : Math.Max(1, page);
     }
 
     public void NextPage() => MovePage(1);
