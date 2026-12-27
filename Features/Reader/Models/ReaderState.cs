@@ -1,4 +1,5 @@
 using BookHeaven.EbookManager.Entities;
+using BookHeaven.EbookManager.Enums;
 
 namespace BookHeaven.Core.Features.Reader.Models;
 
@@ -7,6 +8,8 @@ public sealed class ReaderState(TimeProvider? timeProvider = null)
     private readonly TimeProvider _timeProvider = timeProvider ?? TimeProvider.System;
 
     public Ebook? Ebook { get; private set; }
+    
+    public bool IsComic => Ebook?.Format is Format.Cbz or Format.Cb7;
     public int ChapterNumber { get; private set; }
     public int PageNumber { get; private set; }
     public int PageBookNumber =>  PagesPerChapter.Take(ChapterNumber).Sum() + PageNumber;
