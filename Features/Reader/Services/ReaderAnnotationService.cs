@@ -33,6 +33,7 @@ public sealed class ReaderAnnotationService(
         }
 
         _annotations = getAnnotations.Value;
+        OnHighlightsChanged?.Invoke();
         return Result.Success();
     }
 

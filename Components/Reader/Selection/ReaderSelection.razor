@@ -1,0 +1,9 @@
+@using Microsoft.AspNetCore.Components
+@if (IsSelectionActionVisible && SelectionTemplate is not null)
+{
+    @SelectionTemplate(this)
+}
+@if (IsNoteEditorVisible && NoteTemplate is not null)
+{
+    @NoteTemplate(this)
+}

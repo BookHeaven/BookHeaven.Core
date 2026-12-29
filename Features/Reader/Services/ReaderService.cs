@@ -217,14 +217,15 @@ public sealed class ReaderService(
 
     private async Task<Ebook> LoadEbookAsync(Book book)
     {
-        var reader = ebookManagerProvider.GetReader((Format)book.Format);
+        var format = (Format)book.Format;
+        var reader = ebookManagerProvider.GetReader(format);
         Ebook ebook;
-        var content = await readerCacheService.LoadCachedContentAsync(_bookId);
+        var content = await readerCacheService.LoadCachedContentAsync(_bookId, format);
         var ebookFilePath = urlBuilder.EbookFilePath(book.BookId, book.Format);
         if (content is null)
         {
             ebook = await reader.ReadAllAsync(ebookFilePath);
-            _ = readerCacheService.CacheContentAsync(_bookId, ebook.Content);
+            _ = readerCacheService.CacheContentAsync(_bookId, format, ebook.Content);
         }
         else
         {

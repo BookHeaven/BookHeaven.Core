@@ -10,7 +10,7 @@ public interface IReaderCacheService
     Task SaveCachedPagesAsync(Guid bookId, Guid profileId, string hash, int[] pages);
     Task RemoveProfileAsync(Guid profileId);
     Task CacheContentAsync(Guid bookId, string ebookPath);
-    Task CacheContentAsync(Guid bookId, Content content);
-    Task<Content?> LoadCachedContentAsync(Guid bookId);
+    Task CacheContentAsync(Guid bookId, Format format, Content content);
+    Task<Content?> LoadCachedContentAsync(Guid bookId, Format format);
     void ClearCache(Guid bookId);
 }

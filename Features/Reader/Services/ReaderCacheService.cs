@@ -5,6 +5,7 @@ using BookHeaven.Core.Features.Reader.Abstractions;
 using BookHeaven.Core.Features.Reader.Models;
 using BookHeaven.EbookManager.Abstractions;
 using BookHeaven.EbookManager.Entities;
+using BookHeaven.EbookManager.Enums;
 using BookHeaven.EbookManager.Extensions;
 using Microsoft.Extensions.Options;
 
@@ -24,8 +25,8 @@ public sealed class ReaderCacheService(
         Path.Combine(GetBasePath(bookId), $"{PagesFilePrefix}{settingsHash}.cache");
     private string GetRegistryPath(Guid bookId) => Path.Combine(GetBasePath(bookId), RegistryFileName);
 
-    private string GetContentPath(Guid bookId) =>
-        Path.Combine(GetBasePath(bookId), "content.cache");
+    private string GetContentPath(Guid bookId, Format format) =>
+        Path.Combine(GetBasePath(bookId), $"content.{ebookManagerProvider.GetReader(format).Version}.cache");
 
     public async Task<int[]> LoadCachedPagesAsync(Guid bookId, string hash)
     {
@@ -100,19 +101,21 @@ public sealed class ReaderCacheService(
         var reader = ebookManagerProvider.GetReader(bookFormat);
         var ebook = await reader.ReadAllAsync(ebookPath);
         
-        await CacheContentAsync(bookId, ebook.Content);
+        await CacheContentAsync(bookId, bookFormat, ebook.Content);
     }
     
-    public async Task CacheContentAsync(Guid bookId, Content content)
+    public async Task CacheContentAsync(Guid bookId, Format format, Content content)
     {
-        var cachePath = GetContentPath(bookId);
+        // New content invalidates the previous one and the page counts measured from it.
+        DeleteContentAndPagesFiles(GetBasePath(bookId));
+        var cachePath = GetContentPath(bookId, format);
         var contentJson = JsonSerializer.Serialize(content);
         await WriteCompressedAsync(cachePath, contentJson);
     }
     
-    public async Task<Content?> LoadCachedContentAsync(Guid bookId)
+    public async Task<Content?> LoadCachedContentAsync(Guid bookId, Format format)
     {
-        var cachePath = GetContentPath(bookId);
+        var cachePath = GetContentPath(bookId, format);
         if (!File.Exists(cachePath)) return null;
         var cacheContent = await ReadCompressedAsync(cachePath);
         if (cacheContent is null) return null;
@@ -185,6 +188,16 @@ public sealed class ReaderCacheService(
         var dir = Path.GetDirectoryName(path);
         if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
         await File.WriteAllTextAsync(path, JsonSerializer.Serialize(registry));
+    }
+
+    private static void DeleteContentAndPagesFiles(string bookDir)
+    {
+        if (!Directory.Exists(bookDir)) return;
+        string[] patterns = ["content*.cache", $"{PagesFilePrefix}*.cache"];
+        foreach (var file in patterns.SelectMany(pattern => Directory.GetFiles(bookDir, pattern)))
+        {
+            File.Delete(file);
+        }
     }
 
     private static void PruneUnusedPagesFiles(string bookDir, ReaderCacheRegistry registry)
