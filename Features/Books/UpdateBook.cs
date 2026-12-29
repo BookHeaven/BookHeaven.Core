@@ -29,13 +29,31 @@ public static class UpdateBook
         
             book.UpdateFrom(request.Book);
         
-            if(request.Book.Author is not null && !context.Authors.Any(a => a.AuthorId == request.Book.Author.AuthorId))
+            // New authors and series must be added before assigning the foreign key, as their id doesn't exist until then.
+            // An empty foreign key can also come with an instance already saved through another book (bulk edit).
+            if (request.Book.Author is { } mainAuthor)
             {
-                book.Author = request.Book.Author;
+                var isNewAuthor = !await context.Authors.AnyAsync(a => a.AuthorId == mainAuthor.AuthorId, cancellationToken);
+                if (isNewAuthor)
+                {
+                    context.Authors.Add(mainAuthor);
+                }
+                if (isNewAuthor || request.Book.AuthorId == Guid.Empty)
+                {
+                    book.AuthorId = request.Book.AuthorId = mainAuthor.AuthorId;
+                }
             }
-            if(request.Book.Series is not null && !context.Series.Any(s => s.SeriesId == request.Book.Series.SeriesId))
+            if (request.Book.Series is { } series)
             {
-                book.Series = request.Book.Series;
+                var isNewSeries = !await context.Series.AnyAsync(s => s.SeriesId == series.SeriesId, cancellationToken);
+                if (isNewSeries)
+                {
+                    context.Series.Add(series);
+                }
+                if (isNewSeries || request.Book.SeriesId == Guid.Empty)
+                {
+                    book.SeriesId = request.Book.SeriesId = series.SeriesId;
+                }
             }
 
             var existingCredits = await context.BookCredits
