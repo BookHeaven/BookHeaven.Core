@@ -1394,6 +1394,7 @@ const updateHighlightContinuationMarkers = () => {
     const bounds = chapter.getBoundingClientRect();
     const stride = columnWidth + (Number.isFinite(columnGap) ? columnGap : 0);
     const markerWidth = fontSize * 0.75;
+    const markerOverlap = 1 / (window.devicePixelRatio || 1);
     const textNodes = getTextNodes(chapter);
     const markers = [];
 
@@ -1440,7 +1441,7 @@ const updateHighlightContinuationMarkers = () => {
             marker.append(triangle);
             const left = edge === 'end'
                 ? fragment.right
-                : fragment.left - markerWidth;
+                : fragment.left - markerWidth + markerOverlap;
             marker.style.left = `${left}px`;
             marker.style.top = `${fragment.top}px`;
             marker.style.width = `${markerWidth}px`;
