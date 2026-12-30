@@ -107,6 +107,12 @@
             color: inherit;
             text-decoration: underline;
         }
+        @@media (prefers-color-scheme: dark) {
+            ::highlight(bookheaven-highlight) {
+                background-color: #d9d9d9;
+                color: #000;
+            }
+        }
         ::highlight(bookheaven-selection) {
             background-color: rgba(51, 119, 255, .32);
             color: inherit;
