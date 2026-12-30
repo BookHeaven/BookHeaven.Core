@@ -53,4 +53,28 @@
     <data name="SMART" xml:space="preserve">
         <value>Inteligente</value>
     </data>
+    <data name="APPLY" xml:space="preserve">
+        <value>Aplicar</value>
+    </data>
+    <data name="HIGHLIGHT" xml:space="preserve">
+        <value>Resaltar</value>
+    </data>
+    <data name="REMOVE_HIGHLIGHT" xml:space="preserve">
+        <value>Quitar resaltado</value>
+    </data>
+    <data name="NOTE" xml:space="preserve">
+        <value>Nota</value>
+    </data>
+    <data name="COMBINE" xml:space="preserve">
+        <value>Combinar</value>
+    </data>
+    <data name="COPY" xml:space="preserve">
+        <value>Copiar</value>
+    </data>
+    <data name="SELECTION_START" xml:space="preserve">
+        <value>Mover el inicio de la selección</value>
+    </data>
+    <data name="SELECTION_END" xml:space="preserve">
+        <value>Mover el final de la selección</value>
+    </data>
 </root>

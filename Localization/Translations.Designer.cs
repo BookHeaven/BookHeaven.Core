@@ -67,6 +67,15 @@ namespace BookHeaven.Core.Localization {
                 return ResourceManager.GetString("ALL_M", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Apply.
+        /// </summary>
+        public static string APPLY {
+            get {
+                return ResourceManager.GetString("APPLY", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Book has been deleted.
@@ -94,6 +103,24 @@ namespace BookHeaven.Core.Localization {
                 return ResourceManager.GetString("BOOK_MARKED_AS_NEW", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Combine.
+        /// </summary>
+        public static string COMBINE {
+            get {
+                return ResourceManager.GetString("COMBINE", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Copy.
+        /// </summary>
+        public static string COPY {
+            get {
+                return ResourceManager.GetString("COPY", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Delete.
@@ -110,6 +137,15 @@ namespace BookHeaven.Core.Localization {
         public static string FINISHED {
             get {
                 return ResourceManager.GetString("FINISHED", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Highlight.
+        /// </summary>
+        public static string HIGHLIGHT {
+            get {
+                return ResourceManager.GetString("HIGHLIGHT", resourceCulture);
             }
         }
         
@@ -130,6 +166,15 @@ namespace BookHeaven.Core.Localization {
                 return ResourceManager.GetString("NEW_F", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Note.
+        /// </summary>
+        public static string NOTE {
+            get {
+                return ResourceManager.GetString("NOTE", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to No.
@@ -146,6 +191,33 @@ namespace BookHeaven.Core.Localization {
         public static string READING {
             get {
                 return ResourceManager.GetString("READING", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Remove highlight.
+        /// </summary>
+        public static string REMOVE_HIGHLIGHT {
+            get {
+                return ResourceManager.GetString("REMOVE_HIGHLIGHT", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Move selection end.
+        /// </summary>
+        public static string SELECTION_END {
+            get {
+                return ResourceManager.GetString("SELECTION_END", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Move selection start.
+        /// </summary>
+        public static string SELECTION_START {
+            get {
+                return ResourceManager.GetString("SELECTION_START", resourceCulture);
             }
         }
         

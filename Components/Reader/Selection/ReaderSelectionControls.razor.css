@@ -1,0 +1,66 @@
+.reader-selection-menu {
+    --selection-menu-divider: #000;
+
+    position: fixed;
+    z-index: 1301;
+    display: flex;
+    width: max-content;
+    align-items: center;
+    overflow: hidden;
+    border: 1px solid var(--selection-menu-divider);
+    border-radius: 9999px;
+    background-color: #fff;
+    color: #000;
+    font-size: 1.125rem;
+    line-height: 1.75rem;
+    user-select: none;
+    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 10%), 0 4px 6px -4px rgb(0 0 0 / 10%);
+}
+
+.reader-selection-menu-button {
+    appearance: none;
+    margin: 0;
+    padding: 0.25rem 0.75rem;
+    border: 0;
+    border-right: 1px solid var(--selection-menu-divider);
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    line-height: inherit;
+    white-space: nowrap;
+    user-select: none;
+    cursor: pointer;
+}
+
+.reader-selection-menu-button:last-child {
+    border-right: 0;
+}
+
+.reader-selection-menu-button:hover {
+    background-color: rgb(0 0 0 / 10%);
+}
+
+.reader-selection-menu-button:active {
+    background-color: #000;
+    color: #f5f5f5;
+}
+
+@media (prefers-color-scheme: dark) {
+    .reader-selection-menu {
+        --selection-menu-divider: #a3a3a3;
+
+        background-color: #262626;
+        color: #fff;
+        box-shadow: 0 10px 15px -3px rgb(10 10 10 / 45%), 0 4px 6px -4px rgb(10 10 10 / 45%);
+    }
+
+    .reader-selection-menu-button:hover {
+        background-color: rgb(255 255 255 / 15%);
+    }
+
+    .reader-selection-menu-button:active {
+        background-color: #fff;
+        color: #171717;
+    }
+}

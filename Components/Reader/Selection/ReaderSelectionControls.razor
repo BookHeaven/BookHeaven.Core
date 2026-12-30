@@ -1,0 +1,58 @@
+@using System.Globalization
+@using BookHeaven.Core.Entities
+@using BookHeaven.Core.Localization
+
+<ReaderSelection @ref="_selection"
+                 StartHandleLabel="@Translations.SELECTION_START"
+                 EndHandleLabel="@Translations.SELECTION_END"
+                 CopyRequested="CopyRequested"
+                 AnnotationLocationNotFound="AnnotationLocationNotFound">
+    <SelectionTemplate Context="selection">
+        <div id="reader-selection-action"
+             class="reader-selection-menu"
+             data-anchor-x="@selection.SelectionActionLeft.ToString(CultureInfo.InvariantCulture)"
+             style="left: @(selection.SelectionActionLeft.ToString(CultureInfo.InvariantCulture))px; top: @(selection.SelectionActionTop.ToString(CultureInfo.InvariantCulture))px; visibility: @(selection.IsSelectionActionPositioned ? "visible" : "hidden")"
+             @onclick:stopPropagation="true">
+            @if (selection.IsEditedHighlightModified)
+            {
+                <button class="reader-selection-menu-button" @onclick="@selection.ApplyEditedHighlight">@Translations.APPLY</button>
+            }
+            else
+            {
+                @if (selection.SelectionActions.Contains(SelectionAction.Highlight))
+                {
+                    <button class="reader-selection-menu-button" @onclick="@selection.ApplyHighlight">@Translations.HIGHLIGHT</button>
+                }
+                @if (selection.SelectionActions.Contains(SelectionAction.RemoveHighlight))
+                {
+                    <button class="reader-selection-menu-button" @onclick="@selection.RemoveHighlight">@Translations.REMOVE_HIGHLIGHT</button>
+                }
+                <button class="reader-selection-menu-button" @onclick="@selection.EditNote">@Translations.NOTE</button>
+                @if (selection.SelectionActions.Contains(SelectionAction.Combine))
+                {
+                    <button class="reader-selection-menu-button" @onclick="@selection.CombineHighlights">@Translations.COMBINE</button>
+                }
+            }
+            <button class="reader-selection-menu-button reader-copy-action" @onclick="@selection.CopySelection">@Translations.COPY</button>
+        </div>
+    </SelectionTemplate>
+    <NoteTemplate Context="selection">
+        @if (NoteEditorTemplate is not null)
+        {
+            @NoteEditorTemplate(selection)
+        }
+    </NoteTemplate>
+</ReaderSelection>
+
+@code {
+    [Parameter] public EventCallback<string> CopyRequested { get; set; }
+    [Parameter] public EventCallback AnnotationLocationNotFound { get; set; }
+    [Parameter] public RenderFragment<ReaderSelection>? NoteEditorTemplate { get; set; }
+
+    private ReaderSelection? _selection;
+
+    public Task RestoreHighlightsAsync() => _selection?.RestoreHighlightsAsync() ?? Task.CompletedTask;
+
+    public Task NavigateToAnnotationAsync(BookAnnotation annotation) =>
+        _selection?.NavigateToAnnotationAsync(annotation) ?? Task.CompletedTask;
+}
