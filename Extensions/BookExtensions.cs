@@ -1,4 +1,5 @@
-﻿using BookHeaven.Core.Entities;
+﻿using System.Globalization;
+using BookHeaven.Core.Entities;
 using BookHeaven.Core.Entities.Base;
 using BookHeaven.Core.Enums;
 using BookHeaven.Core.Helpers;
@@ -9,7 +10,24 @@ public static class BookExtensions
 {
 	extension(Book book)
     {
-	    public string FormattedFileName() => $"{(book.Author != null).Then($"{book.Author?.Name} - ")}{(book.Series != null).Then($"{book.Series?.Name} ({book.SeriesIndex?.ToString("0.##")}) - ")}{book.Title}{book.Format.GetExtension()}";
+	    public string FormattedFileName()
+	    {
+		    var seriesPosition = new List<string>();
+		    if (book.Volume is not null)
+		    {
+			    seriesPosition.Add($"Vol {book.Volume:0}");
+		    }
+		    if (book.SeriesIndex is not null)
+		    {
+			    seriesPosition.Add($"{book.SeriesIndex:0.#}");
+		    }
+
+		    var series = book.Series is not null
+			    ? $"{book.Series.Name}{(seriesPosition.Count > 0 ? $" ({string.Join(" - ", seriesPosition)})" : string.Empty)} - "
+			    : book.Volume is not null ? $"Vol {book.Volume:0} - " : string.Empty;
+
+		    return $"{(book.Author != null).Then($"{book.Author?.Name} - ")}{series}{book.Title}{book.Format.GetExtension()}";
+	    }
 	    public BookProgress Progress() => book.Progresses.First();
 
 	    public BookStatus ReadingStatus()
