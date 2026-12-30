@@ -137,6 +137,7 @@ export function Dispose() {
     selection.ui.startHandle = null;
     selection.ui.endHandle = null;
     clearFallbackSelectionRects();
+    clearContinuationMarkers();
     if (window.CSS?.highlights) {
         CSS.highlights.delete('bookheaven-highlight');
         CSS.highlights.delete('bookheaven-selection');
@@ -243,7 +244,10 @@ const observeCurrentChapter = () => {
     const chapter = document.querySelector('.chapter.current');
     if (!chapter) return;
 
-    reader.chapterMutationObserver = new MutationObserver(() => {
+    reader.chapterMutationObserver = new MutationObserver(records => {
+        if (records.every(record =>
+            [...record.addedNodes, ...record.removedNodes].every(isContinuationMarkerNode))) return;
+
         reader.pageTextRangeCache.clear();
         if (selection.chapter && selection.chapterFirstChild !== selection.chapter.firstChild) {
             clearSelectionState();
@@ -270,6 +274,8 @@ const handleReaderLayoutChange = () => {
     observeCurrentChapter();
 
     requestAnimationFrame(() => {
+        // Markers do not depend on an active selection, so they refresh first.
+        updateHighlightContinuationMarkers();
         if (!isSelectionRootCurrent()) return;
         renderSelection();
         if (pageChanged && HasTextSelection()) debounceSelectionChange();
@@ -806,6 +812,24 @@ const createRangeFromOffsets = (root, start, end) => {
     return range;
 };
 
+const getTextRangeRects = (range, textNodes) => {
+    const rects = [];
+    for (const node of textNodes) {
+        if (!range.intersectsNode(node)) continue;
+
+        const startOffset = node === range.startContainer ? range.startOffset : 0;
+        const endOffset = node === range.endContainer ? range.endOffset : node.textContent.length;
+        if (startOffset >= endOffset) continue;
+
+        const textRange = document.createRange();
+        textRange.setStart(node, startOffset);
+        textRange.setEnd(node, endOffset);
+        rects.push(...textRange.getClientRects());
+    }
+
+    return rects;
+};
+
 const getSelectionOffsets = () => ({
     startOffset: Math.min(selection.active.anchorOffset, selection.active.focusOffset),
     endOffset: Math.max(selection.active.anchorOffset, selection.active.focusOffset)
@@ -1339,9 +1363,99 @@ const turnSelectionPage = async direction => {
     }
 };
 
+const clearContinuationMarkers = () => {
+    for (const marker of document.querySelectorAll('.bookheaven-highlight-continuation')) {
+        marker.remove();
+    }
+};
+
+const isContinuationMarkerNode = node =>
+    node instanceof Element && node.classList.contains('bookheaven-highlight-continuation');
+
+// Kindle-style fold markers sit beside the first/last highlighted line on the
+// visible spread when the highlight continues onto an adjacent spread.
+const updateHighlightContinuationMarkers = () => {
+    clearContinuationMarkers();
+
+    const chapter = document.querySelector('.chapter.current');
+    if (!chapter || highlights.ranges.length === 0) return;
+
+    const style = getComputedStyle(chapter);
+    const columnWidth = parseFloat(style.columnWidth);
+    const columnGap = parseFloat(style.columnGap);
+    const columnCount = Number.parseInt(style.getPropertyValue('--column-count'), 10) || 1;
+    const fontSize = parseFloat(style.fontSize) || 16;
+    const page = Number.parseInt(getPageMarker(), 10);
+    if (!Number.isFinite(columnWidth) || columnWidth <= 0 || !Number.isFinite(page)) return;
+
+    const firstVisibleColumn = (page - 1) * columnCount;
+    const lastVisibleColumn = page * columnCount - 1;
+
+    const bounds = chapter.getBoundingClientRect();
+    const stride = columnWidth + (Number.isFinite(columnGap) ? columnGap : 0);
+    const markerWidth = fontSize * 0.75;
+    const textNodes = getTextNodes(chapter);
+    const markers = [];
+
+    for (const range of highlights.ranges) {
+        const fragmentsByColumn = new Map();
+        for (const rect of getTextRangeRects(range, textNodes)) {
+            if (rect.width <= 0 || rect.height <= 0) continue;
+
+            const columnIndex = Math.max(0, Math.floor((rect.left - bounds.left) / stride));
+            const fragments = fragmentsByColumn.get(columnIndex) ?? { first: null, last: null };
+            if (!fragments.first || rect.top < fragments.first.top) {
+                fragments.first = rect;
+            }
+            if (!fragments.last || rect.bottom > fragments.last.bottom) fragments.last = rect;
+            fragmentsByColumn.set(columnIndex, fragments);
+        }
+
+        const columns = [...fragmentsByColumn.keys()];
+        const firstVisibleFragments = fragmentsByColumn.get(firstVisibleColumn);
+        const lastVisibleFragments = fragmentsByColumn.get(lastVisibleColumn);
+        const continuations = [];
+        if (firstVisibleFragments && columns.some(column => column < firstVisibleColumn)) {
+            continuations.push({ column: firstVisibleColumn, fragment: firstVisibleFragments.first, direction: 'previous', edge: 'start' });
+        }
+        if (lastVisibleFragments && columns.some(column => column > lastVisibleColumn)) {
+            continuations.push({ column: lastVisibleColumn, fragment: lastVisibleFragments.last, direction: 'next', edge: 'end' });
+        }
+
+        for (const continuation of continuations) {
+            const { fragment, direction, edge } = continuation;
+            const marker = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            marker.setAttribute('class', `bookheaven-highlight-continuation bookheaven-highlight-continuation--${direction}`);
+            marker.setAttribute('viewBox', `0 0 ${markerWidth} ${fragment.height}`);
+            marker.setAttribute('shape-rendering', 'crispEdges');
+            marker.setAttribute('aria-hidden', 'true');
+            marker.setAttribute('focusable', 'false');
+            const triangle = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+            const points = direction === 'next'
+                ? `0,0 ${markerWidth},${fragment.height / 2} 0,${fragment.height}`
+                : `${markerWidth},0 0,${fragment.height / 2} ${markerWidth},${fragment.height}`;
+            triangle.setAttribute('points', points);
+            triangle.setAttribute('fill', '#d9d9d9');
+            triangle.setAttribute('stroke', 'none');
+            marker.append(triangle);
+            const left = edge === 'end'
+                ? fragment.right
+                : fragment.left - markerWidth;
+            marker.style.left = `${left}px`;
+            marker.style.top = `${fragment.top}px`;
+            marker.style.width = `${markerWidth}px`;
+            marker.style.height = `${fragment.height}px`;
+            markers.push(marker);
+        }
+    }
+
+    document.body.append(...markers);
+};
+
 const refreshHighlights = () => {
     if (!window.CSS?.highlights || typeof Highlight === 'undefined') return;
     CSS.highlights.set('bookheaven-highlight', new Highlight(...highlights.ranges));
+    updateHighlightContinuationMarkers();
 };
 
 export function RestoreHighlights(annotations) {
