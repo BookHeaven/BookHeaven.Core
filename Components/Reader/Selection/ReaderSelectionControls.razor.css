@@ -1,5 +1,5 @@
 .reader-selection-menu {
-    --selection-menu-divider: #000;
+    --selection-menu-divider: light-dark(#000, #a3a3a3);
 
     position: fixed;
     z-index: 1301;
@@ -9,12 +9,14 @@
     overflow: hidden;
     border: 1px solid var(--selection-menu-divider);
     border-radius: 9999px;
-    background-color: #fff;
-    color: #000;
+    background-color: light-dark(#fff, #262626);
+    color: light-dark(#000, #fff);
     font-size: 1.125rem;
     line-height: 1.75rem;
     user-select: none;
-    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 10%), 0 4px 6px -4px rgb(0 0 0 / 10%);
+    box-shadow:
+        0 10px 15px -3px light-dark(rgb(0 0 0 / 10%), rgb(10 10 10 / 45%)),
+        0 4px 6px -4px light-dark(rgb(0 0 0 / 10%), rgb(10 10 10 / 45%));
 }
 
 .reader-selection-menu-button {
@@ -38,29 +40,10 @@
 }
 
 .reader-selection-menu-button:hover {
-    background-color: rgb(0 0 0 / 10%);
+    background-color: light-dark(rgb(0 0 0 / 10%), rgb(255 255 255 / 15%));
 }
 
 .reader-selection-menu-button:active {
-    background-color: #000;
-    color: #f5f5f5;
-}
-
-@media (prefers-color-scheme: dark) {
-    .reader-selection-menu {
-        --selection-menu-divider: #a3a3a3;
-
-        background-color: #262626;
-        color: #fff;
-        box-shadow: 0 10px 15px -3px rgb(10 10 10 / 45%), 0 4px 6px -4px rgb(10 10 10 / 45%);
-    }
-
-    .reader-selection-menu-button:hover {
-        background-color: rgb(255 255 255 / 15%);
-    }
-
-    .reader-selection-menu-button:active {
-        background-color: #fff;
-        color: #171717;
-    }
+    background-color: light-dark(#000, #fff);
+    color: light-dark(#f5f5f5, #171717);
 }
