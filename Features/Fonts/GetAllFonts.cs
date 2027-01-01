@@ -27,7 +27,7 @@ public static class GetAllFonts
             catch (Exception ex)
             {
                 logger.LogError(ex, "Error getting fonts");
-                return new Error("Error getting fonts");
+                return new Error(Translations.FONTS_GET_FAILED);
             }
             
         }

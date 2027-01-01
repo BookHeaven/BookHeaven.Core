@@ -17,7 +17,7 @@ public static class GetProfileById
 
             var profile = await context.Profiles.FirstOrDefaultAsync(p => p.ProfileId == request.Id, cancellationToken: cancellationToken);
 
-            return profile != null ? profile : new Error("Profile not found");
+            return profile != null ? profile : new Error(Translations.PROFILE_NOT_FOUND);
         }
     }
 }

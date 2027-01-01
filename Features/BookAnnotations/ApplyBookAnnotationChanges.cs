@@ -26,7 +26,7 @@ public static class ApplyBookAnnotationChanges
                     .Intersect(request.DeletedAnnotationIds)
                     .Any())
             {
-                return Result.Failure(new Error("Invalid book annotation changes"));
+                return Result.Failure(new Error(Translations.INVALID_ANNOTATION_CHANGES));
             }
 
             var affectedIds = request.Upserts
@@ -71,7 +71,7 @@ public static class ApplyBookAnnotationChanges
             }
             catch (DbUpdateException)
             {
-                return Result.Failure(new Error("An error occurred while saving the book annotation changes"));
+                return Result.Failure(new Error(Translations.ANNOTATION_CHANGES_SAVE_FAILED));
             }
 
             return Result.Success();

@@ -33,7 +33,7 @@ public static class UpdateCollectionsPosition
             }
             catch (Exception)
             {
-                return new Error("Failed to update collection positions");
+                return new Error(Translations.COLLECTION_POSITIONS_UPDATE_FAILED);
             }
 
             await globalEventsService.Publish(new CollectionsPositionsUpdated(request.CollectionPositions));

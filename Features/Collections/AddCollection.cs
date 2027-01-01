@@ -29,7 +29,7 @@ public static class AddCollection
             }
             catch (Exception)
             {
-                return new Error("Error adding collection");
+                return new Error(Translations.COLLECTION_ADD_FAILED);
             }
             await eventsService.Publish(new CollectionCreated(request.Collection.CollectionId));
             return request.Collection.CollectionId;

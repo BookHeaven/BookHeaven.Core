@@ -146,14 +146,14 @@ public sealed class ReaderAnnotationService(
     {
         if (!_isInitialized || annotation.EndOffset <= annotation.StartOffset)
         {
-            return Result.Failure(new Error("Invalid highlight range"));
+            return Result.Failure(new Error(Translations.INVALID_HIGHLIGHT_RANGE));
         }
 
         var existing = _annotations.FirstOrDefault(item =>
             item.BookAnnotationId == annotation.BookAnnotationId);
         if (existing is null || existing.ChapterIndex != annotation.ChapterIndex)
         {
-            return Result.Failure(new Error("The book annotation could not be found"));
+            return Result.Failure(new Error(Translations.BOOK_ANNOTATION_NOT_FOUND));
         }
 
         annotation.BookId = _bookId;

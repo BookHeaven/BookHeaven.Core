@@ -22,7 +22,7 @@ public static class UpdateCollection
             var existingCollection = await dbContext.Collections.FirstOrDefaultAsync(c => c.CollectionId == request.Collection.CollectionId, cancellationToken);
             if (existingCollection == null)
             {
-                return new Error("Collection not found.");
+                return new Error(Translations.COLLECTION_NOT_FOUND);
             }
             
             existingCollection.Name = request.Collection.Name;
@@ -48,7 +48,7 @@ public static class UpdateCollection
             }
             catch (Exception ex)
             {
-                return new Error("An error occurred while updating the collection: " + ex.Message);
+                return new Error(string.Format(Translations.COLLECTION_UPDATE_FAILED, ex.Message));
             }
             
             await eventsService.Publish(new Events.CollectionUpdated(request.Collection.CollectionId));

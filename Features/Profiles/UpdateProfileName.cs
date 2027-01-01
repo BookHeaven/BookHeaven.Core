@@ -17,7 +17,7 @@ public static class UpdateProfileName
             var profile = await context.Profiles.FirstOrDefaultAsync(p => p.ProfileId == request.Id, cancellationToken: cancellationToken);
             if (profile == null)
             {
-                return new Error("Profile not found.");
+                return new Error(Translations.PROFILE_NOT_FOUND);
             }
 
             profile.Name = request.Name;

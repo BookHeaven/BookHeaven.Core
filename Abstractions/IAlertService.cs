@@ -4,8 +4,8 @@ namespace BookHeaven.Core.Abstractions;
 
 public interface IAlertService
 {
-    Task ShowAlertAsync(string title, string message, string cancel = "OK");
-    Task<bool> ShowConfirmationAsync(string title, string message, string accept = "Yes", string cancel = "No");
-    Task<string> ShowPromptAsync(string title, string message, string accept = "Yes", string cancel = "No");
+    Task ShowAlertAsync(string title, string message, string? cancel = null);
+    Task<bool> ShowConfirmationAsync(string title, string message, string? accept = null, string? cancel = null);
+    Task<string> ShowPromptAsync(string title, string message, string? accept = null, string? cancel = null);
     Task ShowToastAsync(string message, AlertSeverity severity = AlertSeverity.Info);
 }

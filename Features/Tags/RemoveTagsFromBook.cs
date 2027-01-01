@@ -23,14 +23,14 @@ public static class RemoveTagsFromBook
 
             if (book == null)
             {
-                return new Error("Book not found");
+                return new Error(Translations.BOOK_NOT_FOUND);
             }
 
             var tagsToRemove = book.Tags.Where(t => request.TagIds.Contains(t.TagId)).ToList();
 
             if (tagsToRemove.Count == 0)
             {
-                return new Error("No matching tags found");
+                return new Error(Translations.NO_MATCHING_TAGS_FOUND);
             }
 
             foreach (var tag in tagsToRemove)

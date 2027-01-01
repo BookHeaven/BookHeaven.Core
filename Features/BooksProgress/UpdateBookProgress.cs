@@ -19,7 +19,7 @@ public static class UpdateBookProgress
             
             if (progress is null)
             {
-                return Result.Failure(new Error("Book progress not found"));
+                return Result.Failure(new Error(Translations.BOOK_PROGRESS_NOT_FOUND));
             }
             
             var updated = request.BookProgress;
@@ -60,7 +60,7 @@ public static class UpdateBookProgress
             }
             catch (DbUpdateException)
             {
-                return Result.Failure(new Error("An error occurred while updating the book progress"));
+                return Result.Failure(new Error(Translations.BOOK_PROGRESS_UPDATE_FAILED));
             }
 
             return Result.Success();

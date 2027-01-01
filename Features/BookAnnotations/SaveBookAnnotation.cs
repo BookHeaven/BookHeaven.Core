@@ -32,7 +32,7 @@ public static class SaveBookAnnotation
             }
             catch (DbUpdateException)
             {
-                return new Error("An error occurred while saving the book annotation");
+                return new Error(Translations.ANNOTATIONS_SAVE_FAILED);
             }
 
             return existing?.BookAnnotationId ?? request.Annotation.BookAnnotationId;

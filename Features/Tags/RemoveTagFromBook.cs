@@ -23,14 +23,14 @@ public static class RemoveTagFromBook
 
             if (book == null)
             {
-                return new Error("Book not found");
+                return new Error(Translations.BOOK_NOT_FOUND);
             }
 
             var tag = book.Tags.FirstOrDefault(t => t.TagId == request.TagId);
 
             if (tag == null)
             {
-                return new Error("Tag not found");
+                return new Error(Translations.TAG_NOT_FOUND);
             }
 
             book.Tags.Remove(tag);

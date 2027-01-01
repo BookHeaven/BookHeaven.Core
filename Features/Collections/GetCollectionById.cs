@@ -18,7 +18,7 @@ public static class GetCollectionById
 
             if (collection is null)
             {
-                return new Error("Collection not found");
+                return new Error(Translations.COLLECTION_NOT_FOUND);
             }
             
             return collection;

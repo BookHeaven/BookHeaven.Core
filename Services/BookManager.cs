@@ -82,7 +82,9 @@ public sealed class BookManager(
         var book = _books.FirstOrDefault(b => b.BookId == bookId);
         if (book == null) return;
         
-        var result = await alertService.ShowConfirmationAsync("Are you sure?", "This will reset your progress, which can't be undone unless you delete the book and download it again.");
+        var result = await alertService.ShowConfirmationAsync(
+            Translations.CONFIRM_RESET_PROGRESS,
+            Translations.RESET_PROGRESS_WARNING);
         if (!result) return;
         
         var progress = book.Progress();

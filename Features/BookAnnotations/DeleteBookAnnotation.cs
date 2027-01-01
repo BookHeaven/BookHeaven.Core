@@ -19,7 +19,7 @@ public static class DeleteBookAnnotation
                 cancellationToken);
             if (annotation is null)
             {
-                return Result.Failure(new Error("The book annotation could not be found"));
+                return Result.Failure(new Error(Translations.BOOK_ANNOTATION_NOT_FOUND));
             }
 
             context.BookAnnotations.Remove(annotation);
@@ -30,7 +30,7 @@ public static class DeleteBookAnnotation
             }
             catch (DbUpdateException)
             {
-                return Result.Failure(new Error("An error occurred while deleting the book annotation"));
+                return Result.Failure(new Error(Translations.ANNOTATION_DELETE_FAILED));
             }
 
             return Result.Success();

@@ -20,7 +20,7 @@ public static class DeleteSeries
                 .FirstOrDefaultAsync(bs => bs.SeriesId == request.SeriesId, cancellationToken);
             if (series is null)
             {
-                return new Error("Series not found.");
+                return new Error(Translations.SERIES_NOT_FOUND);
             }
             
             if (series.Books.Count != 0)
@@ -39,7 +39,7 @@ public static class DeleteSeries
             catch (Exception ex)
             {
                 logger.LogError(ex, "Error deleting series with ID {SeriesId}", request.SeriesId);
-                return new Error("Failed to delete series.");
+                return new Error(Translations.SERIES_DELETE_FAILED);
             }
             
             return Result.Success();

@@ -20,7 +20,7 @@ public static class UpdateCollectionPinned
             var existingCollection = await dbContext.Collections.FirstOrDefaultAsync(c => c.CollectionId == request.CollectionId, cancellationToken);
             if (existingCollection == null)
             {
-                return new Error("Collection not found.");
+                return new Error(Translations.COLLECTION_NOT_FOUND);
             }
 
             existingCollection.Pinned = request.Pinned;
@@ -31,7 +31,7 @@ public static class UpdateCollectionPinned
             }
             catch (Exception ex)
             {
-                return new Error("An error occurred while updating the collection: " + ex.Message);
+                return new Error(string.Format(Translations.COLLECTION_UPDATE_FAILED, ex.Message));
             }
 
             await eventsService.Publish(new Events.CollectionUpdated(request.CollectionId));

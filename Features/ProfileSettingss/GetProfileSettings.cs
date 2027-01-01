@@ -25,12 +25,12 @@ public static class GetProfileSettings
             
                 return profileSettings != null
                     ? profileSettings
-                    : new Error("Profile settings not found");
+                    : new Error(Translations.PROFILE_SETTINGS_NOT_FOUND);
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Error getting profile settings for profile {ProfileId}", request.ProfileId);
-                return new Error("Error getting profile settings");
+                return new Error(Translations.PROFILE_SETTINGS_GET_FAILED);
             }
         }
     }

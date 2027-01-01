@@ -66,7 +66,7 @@ public static class SyncBookAnnotations
                 || request.DeletedAnnotationIds.Any(annotationId => annotationId == Guid.Empty)
                 || request.DeletedAnnotationIds.Distinct().Count() != request.DeletedAnnotationIds.Count)
             {
-                return new Error("Invalid book annotation sync request");
+                return new Error(Translations.INVALID_ANNOTATION_SYNC_REQUEST);
             }
 
             var deletedAnnotationIds = request.DeletedAnnotationIds.ToHashSet();
@@ -117,7 +117,7 @@ public static class SyncBookAnnotations
             }
             catch (DbUpdateException)
             {
-                return new Error("An error occurred while saving the book annotations");
+                return new Error(Translations.ANNOTATIONS_SAVE_FAILED);
             }
 
             // Return the merged state so the client can converge to it.

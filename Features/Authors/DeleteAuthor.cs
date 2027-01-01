@@ -21,7 +21,7 @@ public static class DeleteAuthor
 
             if (author is null)
             {
-                return new Error("Author not found");
+                return new Error(Translations.AUTHOR_NOT_FOUND);
             }
 
             try
@@ -33,7 +33,7 @@ public static class DeleteAuthor
             catch (Exception e)
             {
                 logger.LogError(e, "Failed to delete author");
-                return new Error("An error occurred while deleting the author.");
+                return new Error(Translations.AUTHOR_DELETE_FAILED);
             }
             return Result.Success();
         }

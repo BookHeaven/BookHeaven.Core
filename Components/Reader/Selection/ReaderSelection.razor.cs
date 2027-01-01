@@ -3,6 +3,7 @@ using BookHeaven.Core.Entities;
 using BookHeaven.Core.Extensions;
 using BookHeaven.Core.Enums;
 using BookHeaven.Core.Features.Reader.Abstractions;
+using BookHeaven.Core.Localization;
 using BookHeaven.Core.Shared;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
@@ -325,7 +326,7 @@ public sealed partial class ReaderSelection : IAsyncDisposable
         }
         catch (JSException)
         {
-            await AlertService.ShowToastAsync("Failed to save changes", AlertSeverity.Error);
+            await AlertService.ShowToastAsync(Translations.FAILED_TO_SAVE_CHANGES, AlertSeverity.Error);
         }
     }
 
@@ -343,11 +344,11 @@ public sealed partial class ReaderSelection : IAsyncDisposable
         }
         catch (JSException)
         {
-            await AlertService.ShowToastAsync("Failed to copy selection", AlertSeverity.Error);
+            await AlertService.ShowToastAsync(Translations.FAILED_TO_COPY_SELECTION, AlertSeverity.Error);
         }
         catch (InvalidOperationException)
         {
-            await AlertService.ShowToastAsync("Failed to copy selection", AlertSeverity.Error);
+            await AlertService.ShowToastAsync(Translations.FAILED_TO_COPY_SELECTION, AlertSeverity.Error);
         }
     }
 
@@ -372,7 +373,7 @@ public sealed partial class ReaderSelection : IAsyncDisposable
         }
         catch (JSException)
         {
-            await AlertService.ShowToastAsync("Failed to update highlight", AlertSeverity.Error);
+            await AlertService.ShowToastAsync(Translations.FAILED_TO_UPDATE_HIGHLIGHT, AlertSeverity.Error);
         }
     }
 
@@ -398,7 +399,7 @@ public sealed partial class ReaderSelection : IAsyncDisposable
         }
         catch (JSException)
         {
-            await AlertService.ShowToastAsync("Failed to edit note", AlertSeverity.Error);
+            await AlertService.ShowToastAsync(Translations.FAILED_TO_EDIT_NOTE, AlertSeverity.Error);
         }
     }
 

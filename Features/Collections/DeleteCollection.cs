@@ -20,7 +20,7 @@ public static class DeleteCollection
                 .FirstOrDefaultAsync(c => c.CollectionId == request.CollectionId, cancellationToken);
             if (collection is null)
             {
-                return new Error("Collection not found");
+                return new Error(Translations.COLLECTION_NOT_FOUND);
             }
 
             dbContext.Collections.Remove(collection);
@@ -31,7 +31,7 @@ public static class DeleteCollection
             }
             catch (Exception)
             {
-                return new Error("Failed to delete collection");
+                return new Error(Translations.COLLECTION_DELETE_FAILED);
             }
 
             await globalEventsService.Publish(new CollectionDeleted(request.CollectionId));

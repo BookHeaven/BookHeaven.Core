@@ -23,7 +23,7 @@ public static class GetAuthor
         {
             if(query.Request.AuthorId == null && query.Request.Name == null)
             {
-                return new Error("You must provide either an AuthorId or a Name");
+                return new Error(Translations.AUTHOR_ID_OR_NAME_REQUIRED);
             }
         
             await using var context = await dbContextFactory.CreateDbContextAsync(cancellationToken);
@@ -45,7 +45,7 @@ public static class GetAuthor
 
                 var author = await dbQuery.AsSplitQuery().FirstOrDefaultAsync(cancellationToken: cancellationToken);
             
-                return author != null ? author : new Error("Author not found");
+                return author != null ? author : new Error(Translations.AUTHOR_NOT_FOUND);
             }
             catch (Exception e)
             {

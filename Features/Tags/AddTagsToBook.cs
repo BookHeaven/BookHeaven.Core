@@ -25,7 +25,7 @@ public static class AddTagsToBook
 
             if (book == null)
             {
-                return new Error("Book not found");
+                return new Error(Translations.BOOK_NOT_FOUND);
             }
 
             List<Tag> tags = [];

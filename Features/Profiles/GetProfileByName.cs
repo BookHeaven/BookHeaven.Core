@@ -15,7 +15,7 @@ public static class GetProfileByName
             await using var context = await dbContextFactory.CreateDbContextAsync(cancellationToken);
             var profile = await context.Profiles.FirstOrDefaultAsync(p => p.Name == request.Name, cancellationToken: cancellationToken);
             
-            return profile != null ? profile : new Error("Profile not found");
+            return profile != null ? profile : new Error(Translations.PROFILE_NOT_FOUND);
         }
     }
 }

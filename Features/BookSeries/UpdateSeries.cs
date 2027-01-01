@@ -17,7 +17,7 @@ public static class UpdateSeries {
             var existingSeries = await context.Series.FirstOrDefaultAsync(s => s.SeriesId == request.Series.SeriesId, cancellationToken);
             if (existingSeries is null)
             {
-                return new Error("Series not found");
+                return new Error(Translations.SERIES_NOT_FOUND);
             }
             
             existingSeries.UpdateFrom(request.Series);
@@ -28,7 +28,7 @@ public static class UpdateSeries {
             }
             catch (DbUpdateException)
             {
-                return new Error("An error occurred while updating the series");
+                return new Error(Translations.SERIES_UPDATE_FAILED);
             }
             
             return Result.Success();

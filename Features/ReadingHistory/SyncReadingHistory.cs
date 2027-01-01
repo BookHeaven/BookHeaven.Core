@@ -58,7 +58,7 @@ public static class SyncReadingHistory
             }
             catch (DbUpdateException)
             {
-                return Result.Failure(new Error("An error occurred while syncing the reading history"));
+                return Result.Failure(new Error(Translations.READING_HISTORY_SYNC_FAILED));
             }
 
             return Result.Success();

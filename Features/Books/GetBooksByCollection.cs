@@ -18,7 +18,7 @@ public static class GetBooksByCollection
 
             if (collection is null)
             {
-                return new Error("Collection not found");
+                return new Error(Translations.COLLECTION_NOT_FOUND);
             }
 
             var books = await dbContext.Books

@@ -24,7 +24,7 @@ public static class UpdateBook
         
             if (book == null)
             {
-                return new Error("Book not found");
+                return new Error(Translations.BOOK_NOT_FOUND);
             }
         
             book.UpdateFrom(request.Book);
@@ -93,7 +93,7 @@ public static class UpdateBook
             }
             catch (DbUpdateException)
             {
-                return new Error("An error occurred while updating the book");
+                return new Error(Translations.BOOK_UPDATE_FAILED);
             }
 
             return Result.Success();

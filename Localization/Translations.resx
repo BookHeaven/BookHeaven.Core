@@ -84,4 +84,136 @@
     <data name="SELECTION_END" xml:space="preserve">
         <value>Move selection end</value>
     </data>
+    <data name="OK" xml:space="preserve">
+        <value>OK</value>
+    </data>
+    <data name="CONFIRM_RESET_PROGRESS" xml:space="preserve">
+        <value>Are you sure?</value>
+    </data>
+    <data name="RESET_PROGRESS_WARNING" xml:space="preserve">
+        <value>This will reset your progress. You can only restore it by deleting and downloading the book again.</value>
+    </data>
+    <data name="FAILED_TO_SAVE_CHANGES" xml:space="preserve">
+        <value>Could not save changes.</value>
+    </data>
+    <data name="FAILED_TO_COPY_SELECTION" xml:space="preserve">
+        <value>Could not copy the selection.</value>
+    </data>
+    <data name="FAILED_TO_UPDATE_HIGHLIGHT" xml:space="preserve">
+        <value>Could not update the highlight.</value>
+    </data>
+    <data name="FAILED_TO_EDIT_NOTE" xml:space="preserve">
+        <value>Could not edit the note.</value>
+    </data>
+    <data name="BOOK_NOT_FOUND" xml:space="preserve">
+        <value>Book not found.</value>
+    </data>
+    <data name="NO_MATCHING_TAGS_FOUND" xml:space="preserve">
+        <value>No matching tags found.</value>
+    </data>
+    <data name="TAG_NOT_FOUND" xml:space="preserve">
+        <value>Tag not found.</value>
+    </data>
+    <data name="READING_HISTORY_SYNC_FAILED" xml:space="preserve">
+        <value>Could not sync reading history.</value>
+    </data>
+    <data name="BOOK_PROGRESS_NOT_FOUND" xml:space="preserve">
+        <value>Reading progress not found.</value>
+    </data>
+    <data name="BOOK_PROGRESS_UPDATE_FAILED" xml:space="preserve">
+        <value>Could not update reading progress.</value>
+    </data>
+    <data name="PROGRESS_NOT_FOUND" xml:space="preserve">
+        <value>Progress not found.</value>
+    </data>
+    <data name="SERIES_NOT_FOUND" xml:space="preserve">
+        <value>Series not found.</value>
+    </data>
+    <data name="SERIES_UPDATE_FAILED" xml:space="preserve">
+        <value>Could not update the series.</value>
+    </data>
+    <data name="SERIES_ID_OR_NAME_REQUIRED" xml:space="preserve">
+        <value>Provide either a series ID or a name.</value>
+    </data>
+    <data name="SERIES_DELETE_FAILED" xml:space="preserve">
+        <value>Could not delete the series.</value>
+    </data>
+    <data name="INVALID_HIGHLIGHT_RANGE" xml:space="preserve">
+        <value>The highlight range is invalid.</value>
+    </data>
+    <data name="BOOK_ANNOTATION_NOT_FOUND" xml:space="preserve">
+        <value>Annotation not found.</value>
+    </data>
+    <data name="BOOK_UPDATE_FAILED" xml:space="preserve">
+        <value>Could not update the book.</value>
+    </data>
+    <data name="PROFILE_SETTINGS_NOT_FOUND" xml:space="preserve">
+        <value>Profile settings not found.</value>
+    </data>
+    <data name="PROFILE_SETTINGS_UPDATE_FAILED" xml:space="preserve">
+        <value>Could not update profile settings.</value>
+    </data>
+    <data name="COLLECTION_NOT_FOUND" xml:space="preserve">
+        <value>Collection not found.</value>
+    </data>
+    <data name="PROFILE_SETTINGS_GET_FAILED" xml:space="preserve">
+        <value>Could not load profile settings.</value>
+    </data>
+    <data name="AUTHOR_NOT_FOUND" xml:space="preserve">
+        <value>Author not found.</value>
+    </data>
+    <data name="AUTHOR_ID_OR_NAME_REQUIRED" xml:space="preserve">
+        <value>Provide either an author ID or a name.</value>
+    </data>
+    <data name="AUTHOR_UPDATE_FAILED" xml:space="preserve">
+        <value>Could not update the author.</value>
+    </data>
+    <data name="BOOK_FILTER_REQUIRED" xml:space="preserve">
+        <value>A book filter is required.</value>
+    </data>
+    <data name="BOOKS_RETRIEVE_FAILED" xml:space="preserve">
+        <value>Could not retrieve books.</value>
+    </data>
+    <data name="INVALID_ANNOTATION_SYNC_REQUEST" xml:space="preserve">
+        <value>The annotation sync request is invalid.</value>
+    </data>
+    <data name="ANNOTATIONS_SAVE_FAILED" xml:space="preserve">
+        <value>Could not save annotations.</value>
+    </data>
+    <data name="BOOK_DELETE_FAILED" xml:space="preserve">
+        <value>Could not delete the book.</value>
+    </data>
+    <data name="AUTHOR_DELETE_FAILED" xml:space="preserve">
+        <value>Could not delete the author.</value>
+    </data>
+    <data name="ANNOTATION_DELETE_FAILED" xml:space="preserve">
+        <value>Could not delete the annotation.</value>
+    </data>
+    <data name="INVALID_ANNOTATION_CHANGES" xml:space="preserve">
+        <value>The annotation changes are invalid.</value>
+    </data>
+    <data name="ANNOTATION_CHANGES_SAVE_FAILED" xml:space="preserve">
+        <value>Could not save annotation changes.</value>
+    </data>
+    <data name="PROFILE_NOT_FOUND" xml:space="preserve">
+        <value>Profile not found.</value>
+    </data>
+    <data name="COLLECTION_ADD_FAILED" xml:space="preserve">
+        <value>Could not add the collection.</value>
+    </data>
+    <data name="FONTS_GET_FAILED" xml:space="preserve">
+        <value>Could not load fonts.</value>
+    </data>
+    <data name="FONT_DELETE_FAILED" xml:space="preserve">
+        <value>Could not delete the font.</value>
+    </data>
+    <data name="COLLECTION_UPDATE_FAILED" xml:space="preserve">
+        <value>Could not update the collection: {0}</value>
+    </data>
+    <data name="COLLECTION_POSITIONS_UPDATE_FAILED" xml:space="preserve">
+        <value>Could not update collection order.</value>
+    </data>
+    <data name="COLLECTION_DELETE_FAILED" xml:space="preserve">
+        <value>Could not delete the collection.</value>
+    </data>
 </root>

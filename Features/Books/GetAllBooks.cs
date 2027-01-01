@@ -46,7 +46,7 @@ public static class GetAllBooks
             catch (Exception ex)
             {
                 logger.LogError(ex, "Failed to retrieve books");
-                return new Error("Failed to retrieve books");
+                return new Error(Translations.BOOKS_RETRIEVE_FAILED);
             }
             
         }

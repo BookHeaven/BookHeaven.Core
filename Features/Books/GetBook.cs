@@ -22,7 +22,7 @@ public static class GetBook
         {
             if(request.IsEmpty)
             {
-                return new Error("You must provide a filter");
+                return new Error(Translations.BOOK_FILTER_REQUIRED);
             }
 
             await using var context = await dbContextFactory.CreateDbContextAsync(cancellationToken);
@@ -40,7 +40,7 @@ public static class GetBook
                     (!string.IsNullOrEmpty(request.Hash) && x.FileHash == request.Hash)
                     , cancellationToken);
 
-            return book != null ? book : new Error("Book not found");
+            return book != null ? book : new Error(Translations.BOOK_NOT_FOUND);
         }
     }
 }

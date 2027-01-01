@@ -77,4 +77,136 @@
     <data name="SELECTION_END" xml:space="preserve">
         <value>Mover el final de la selección</value>
     </data>
+    <data name="OK" xml:space="preserve">
+        <value>Aceptar</value>
+    </data>
+    <data name="CONFIRM_RESET_PROGRESS" xml:space="preserve">
+        <value>¿Seguro que quieres continuar?</value>
+    </data>
+    <data name="RESET_PROGRESS_WARNING" xml:space="preserve">
+        <value>Se reiniciará tu progreso. Solo podrás recuperarlo si eliminas y vuelves a descargar el libro.</value>
+    </data>
+    <data name="FAILED_TO_SAVE_CHANGES" xml:space="preserve">
+        <value>No se han podido guardar los cambios.</value>
+    </data>
+    <data name="FAILED_TO_COPY_SELECTION" xml:space="preserve">
+        <value>No se ha podido copiar la selección.</value>
+    </data>
+    <data name="FAILED_TO_UPDATE_HIGHLIGHT" xml:space="preserve">
+        <value>No se ha podido actualizar el resaltado.</value>
+    </data>
+    <data name="FAILED_TO_EDIT_NOTE" xml:space="preserve">
+        <value>No se ha podido editar la nota.</value>
+    </data>
+    <data name="BOOK_NOT_FOUND" xml:space="preserve">
+        <value>No se ha encontrado el libro.</value>
+    </data>
+    <data name="NO_MATCHING_TAGS_FOUND" xml:space="preserve">
+        <value>No se han encontrado etiquetas coincidentes.</value>
+    </data>
+    <data name="TAG_NOT_FOUND" xml:space="preserve">
+        <value>No se ha encontrado la etiqueta.</value>
+    </data>
+    <data name="READING_HISTORY_SYNC_FAILED" xml:space="preserve">
+        <value>No se ha podido sincronizar el historial de lectura.</value>
+    </data>
+    <data name="BOOK_PROGRESS_NOT_FOUND" xml:space="preserve">
+        <value>No se ha encontrado el progreso de lectura.</value>
+    </data>
+    <data name="BOOK_PROGRESS_UPDATE_FAILED" xml:space="preserve">
+        <value>No se ha podido actualizar el progreso de lectura.</value>
+    </data>
+    <data name="PROGRESS_NOT_FOUND" xml:space="preserve">
+        <value>No se ha encontrado el progreso.</value>
+    </data>
+    <data name="SERIES_NOT_FOUND" xml:space="preserve">
+        <value>No se ha encontrado la serie.</value>
+    </data>
+    <data name="SERIES_UPDATE_FAILED" xml:space="preserve">
+        <value>No se ha podido actualizar la serie.</value>
+    </data>
+    <data name="SERIES_ID_OR_NAME_REQUIRED" xml:space="preserve">
+        <value>Indica el identificador o el nombre de la serie.</value>
+    </data>
+    <data name="SERIES_DELETE_FAILED" xml:space="preserve">
+        <value>No se ha podido eliminar la serie.</value>
+    </data>
+    <data name="INVALID_HIGHLIGHT_RANGE" xml:space="preserve">
+        <value>El rango del resaltado no es válido.</value>
+    </data>
+    <data name="BOOK_ANNOTATION_NOT_FOUND" xml:space="preserve">
+        <value>No se ha encontrado la anotación.</value>
+    </data>
+    <data name="BOOK_UPDATE_FAILED" xml:space="preserve">
+        <value>No se ha podido actualizar el libro.</value>
+    </data>
+    <data name="PROFILE_SETTINGS_NOT_FOUND" xml:space="preserve">
+        <value>No se han encontrado los ajustes del perfil.</value>
+    </data>
+    <data name="PROFILE_SETTINGS_UPDATE_FAILED" xml:space="preserve">
+        <value>No se han podido actualizar los ajustes del perfil.</value>
+    </data>
+    <data name="COLLECTION_NOT_FOUND" xml:space="preserve">
+        <value>No se ha encontrado la colección.</value>
+    </data>
+    <data name="PROFILE_SETTINGS_GET_FAILED" xml:space="preserve">
+        <value>No se han podido cargar los ajustes del perfil.</value>
+    </data>
+    <data name="AUTHOR_NOT_FOUND" xml:space="preserve">
+        <value>No se ha encontrado el autor.</value>
+    </data>
+    <data name="AUTHOR_ID_OR_NAME_REQUIRED" xml:space="preserve">
+        <value>Indica el identificador o el nombre del autor.</value>
+    </data>
+    <data name="AUTHOR_UPDATE_FAILED" xml:space="preserve">
+        <value>No se ha podido actualizar el autor.</value>
+    </data>
+    <data name="BOOK_FILTER_REQUIRED" xml:space="preserve">
+        <value>Es necesario indicar un filtro para el libro.</value>
+    </data>
+    <data name="BOOKS_RETRIEVE_FAILED" xml:space="preserve">
+        <value>No se han podido obtener los libros.</value>
+    </data>
+    <data name="INVALID_ANNOTATION_SYNC_REQUEST" xml:space="preserve">
+        <value>La solicitud para sincronizar las anotaciones no es válida.</value>
+    </data>
+    <data name="ANNOTATIONS_SAVE_FAILED" xml:space="preserve">
+        <value>No se han podido guardar las anotaciones.</value>
+    </data>
+    <data name="BOOK_DELETE_FAILED" xml:space="preserve">
+        <value>No se ha podido eliminar el libro.</value>
+    </data>
+    <data name="AUTHOR_DELETE_FAILED" xml:space="preserve">
+        <value>No se ha podido eliminar el autor.</value>
+    </data>
+    <data name="ANNOTATION_DELETE_FAILED" xml:space="preserve">
+        <value>No se ha podido eliminar la anotación.</value>
+    </data>
+    <data name="INVALID_ANNOTATION_CHANGES" xml:space="preserve">
+        <value>Los cambios en la anotación no son válidos.</value>
+    </data>
+    <data name="ANNOTATION_CHANGES_SAVE_FAILED" xml:space="preserve">
+        <value>No se han podido guardar los cambios de la anotación.</value>
+    </data>
+    <data name="PROFILE_NOT_FOUND" xml:space="preserve">
+        <value>No se ha encontrado el perfil.</value>
+    </data>
+    <data name="COLLECTION_ADD_FAILED" xml:space="preserve">
+        <value>No se ha podido añadir la colección.</value>
+    </data>
+    <data name="FONTS_GET_FAILED" xml:space="preserve">
+        <value>No se han podido cargar las fuentes.</value>
+    </data>
+    <data name="FONT_DELETE_FAILED" xml:space="preserve">
+        <value>No se ha podido eliminar la fuente.</value>
+    </data>
+    <data name="COLLECTION_UPDATE_FAILED" xml:space="preserve">
+        <value>No se ha podido actualizar la colección: {0}</value>
+    </data>
+    <data name="COLLECTION_POSITIONS_UPDATE_FAILED" xml:space="preserve">
+        <value>No se ha podido actualizar el orden de las colecciones.</value>
+    </data>
+    <data name="COLLECTION_DELETE_FAILED" xml:space="preserve">
+        <value>No se ha podido eliminar la colección.</value>
+    </data>
 </root>

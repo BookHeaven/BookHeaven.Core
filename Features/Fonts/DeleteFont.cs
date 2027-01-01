@@ -29,7 +29,7 @@ public static class DeleteFont
             catch (Exception ex)
             {
                 logger.LogError(ex, ex.Message);
-                return new Error("Error deleting font");
+                return new Error(Translations.FONT_DELETE_FAILED);
             }
 
             return Result.Success();

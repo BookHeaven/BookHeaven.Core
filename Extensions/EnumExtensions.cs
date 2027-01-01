@@ -1,13 +1,13 @@
 ﻿using System.Reflection;
 using BookHeaven.Core.Enums;
-using BookHeaven.Core.Localization;
 
 namespace BookHeaven.Core.Extensions;
 
 [AttributeUsage(AttributeTargets.Field)]
 public sealed class StringValueAttribute(string resourceKey) : Attribute
 {
-    public string Value { get; } = Translations.ResourceManager.GetString(resourceKey) ?? resourceKey;
+    public string ResourceKey { get; } = resourceKey;
+    public string Value => Translations.ResourceManager.GetString(ResourceKey) ?? ResourceKey;
 }
 public static class EnumExtensions
 {
@@ -15,7 +15,10 @@ public static class EnumExtensions
     {
         var fieldName = value.ToString();
         var field = typeof(T).GetField(fieldName, BindingFlags.Public | BindingFlags.Static);
-        return field?.GetCustomAttribute<StringValueAttribute>()?.Value ?? fieldName;
+        var resourceKey = field?.GetCustomAttribute<StringValueAttribute>()?.ResourceKey;
+        return resourceKey is null
+            ? fieldName
+            : Translations.ResourceManager.GetString(resourceKey) ?? fieldName;
     }
     
     public static string GetExtension(this EbookFormat format) => format switch

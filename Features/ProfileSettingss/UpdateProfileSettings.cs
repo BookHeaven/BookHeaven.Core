@@ -20,7 +20,7 @@ public static class UpdateProfileSettings
             
             if (existingProfileSettings is null)
             {
-                return new Error("Profile settings not found");
+                return new Error(Translations.PROFILE_SETTINGS_NOT_FOUND);
             }
 
             existingProfileSettings.UpdateFrom(request.ProfileSettings);
@@ -31,7 +31,7 @@ public static class UpdateProfileSettings
             }
             catch (DbUpdateException)
             {
-                return new Error("An error occurred while updating the profile settings");
+                return new Error(Translations.PROFILE_SETTINGS_UPDATE_FAILED);
             }
 
             return Result.Success();

@@ -28,7 +28,7 @@ public static class DeleteBook
 
             if (book == null)
             {
-                return new Error("Book not found");
+                return new Error(Translations.BOOK_NOT_FOUND);
             }
 
 
@@ -43,7 +43,7 @@ public static class DeleteBook
             catch (Exception ex)
             {
                 logger.LogError(ex, "Failed to delete book with ID {BookId}", request.BookId);
-                return new Error("Failed to delete book");
+                return new Error(Translations.BOOK_DELETE_FAILED);
             }
            
 

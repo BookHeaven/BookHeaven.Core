@@ -13,7 +13,7 @@ public static class GetSeries {
         {
             if(request.SeriesId == null && request.Name == null)
             {
-                return new Error("You must provide either an SeriesId or a Name");
+                return new Error(Translations.SERIES_ID_OR_NAME_REQUIRED);
             }
         
             await using var context = await dbContextFactory.CreateDbContextAsync(cancellationToken);
@@ -25,7 +25,7 @@ public static class GetSeries {
                         (request.Name != null && x.Name!.ToUpper() == request.Name.ToUpper()),
                     cancellationToken);
             
-                return series != null ? series : new Error("Series not found");
+                return series != null ? series : new Error(Translations.SERIES_NOT_FOUND);
             }
             catch (Exception e)
             {

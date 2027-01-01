@@ -20,7 +20,7 @@ public static class DeleteProfile
             var profile = await context.Profiles.FirstOrDefaultAsync(p => p.ProfileId == request.Id, cancellationToken: cancellationToken);
             if (profile == null)
             {
-                return new Error("Profile not found.");
+                return new Error(Translations.PROFILE_NOT_FOUND);
             }
 
             context.Profiles.Remove(profile);

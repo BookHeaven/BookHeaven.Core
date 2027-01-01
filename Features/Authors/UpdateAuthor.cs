@@ -18,7 +18,7 @@ public static class UpdateAuthor
             var existingAuthor = await context.Authors.FirstOrDefaultAsync(a => a.AuthorId == request.Author.AuthorId, cancellationToken);
             if (existingAuthor == null)
             {
-                return new Error("Author not found");
+                return new Error(Translations.AUTHOR_NOT_FOUND);
             }
             
             existingAuthor.UpdateFrom(request.Author);
@@ -29,7 +29,7 @@ public static class UpdateAuthor
             }
             catch (DbUpdateException)
             {
-                return new Error("An error occurred while updating the author");
+                return new Error(Translations.AUTHOR_UPDATE_FAILED);
             }
         
             return Result.Success();
