@@ -204,9 +204,6 @@ public sealed class ReaderService(
     private async Task LoadCachedPagesAsync(ReaderContext readerContext)
     {
         if (State?.Ebook is null || Settings is null) return;
-        // Comics derive their pages straight from the archive, so cached DOM
-        // measurements are neither needed nor valid for them.
-        if (State.IsComic) return;
         var options = Settings.ToPageCalculatorOptions(readerContext);
         var cachedPages = await readerCacheService.LoadCachedPagesAsync(_bookId, options.CalculateHash());
         if (cachedPages.Length > 0)
@@ -219,20 +216,22 @@ public sealed class ReaderService(
     {
         var format = (Format)book.Format;
         var reader = ebookManagerProvider.GetReader(format);
-        Ebook ebook;
-        var content = await readerCacheService.LoadCachedContentAsync(_bookId, format);
         var ebookFilePath = urlBuilder.EbookFilePath(book.BookId, book.Format);
+        var content = await readerCacheService.LoadCachedContentAsync(_bookId, format);
         if (content is null)
         {
-            ebook = await reader.ReadAllAsync(ebookFilePath);
+            var ebook = await reader.ReadAllAsync(ebookFilePath);
             _ = readerCacheService.CacheContentAsync(_bookId, format, ebook.Content);
+            return ebook;
         }
-        else
+
+        return new Ebook
         {
-            ebook = await reader.ReadMetadataAsync(ebookFilePath);
-            ebook.Content = content;
-        }
-        return ebook;
+            FilePath = ebookFilePath,
+            Format = format,
+            Title = book.Title ?? Path.GetFileNameWithoutExtension(ebookFilePath),
+            Content = content
+        };
     }
 
     public void PauseTimer()
@@ -265,17 +264,22 @@ public sealed class ReaderService(
             int[] pageCounts;
             if (State.IsComic)
             {
-                // Comic pages are discrete and their count is known upfront, so the
-                // DOM-based page calculator (and its page cache) is not needed.
+                if (State.Ebook.Pages == 0)
+                {
+                    var metadata = await ebookManagerProvider.GetReader(State.Ebook.Format)
+                        .ReadMetadataAsync(State.Ebook.FilePath);
+                    State.Ebook.Pages = metadata.Pages;
+                }
+
                 pageCounts = ComicPagesPerChapter(State.Ebook.Pages, options.ColumnCount);
             }
             else
             {
                 var pages = await pageCalculator.CalculatePagesAsync(State.Ebook, options, cts.Token);
                 pageCounts = ToPagesPerChapter(pages, options.ColumnCount);
-                _ = readerCacheService.SaveCachedPagesAsync(_bookId, _profileId, options.CalculateHash(), State.PagesPerChapter);
             }
             State.SetPagesPerChapter(pageCounts);
+            _ = readerCacheService.SaveCachedPagesAsync(_bookId, _profileId, options.CalculateHash(), pageCounts);
             OnTotalPagesChanged?.Invoke();
         }
         catch (OperationCanceledException) when (cts.IsCancellationRequested)
