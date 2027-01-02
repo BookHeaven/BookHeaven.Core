@@ -128,7 +128,7 @@ public sealed class ReaderCacheService(
             return null;
         }
     }
-    
+
     private static async Task WriteCompressedAsync(string path, string content)
     {
         var dir = Path.GetDirectoryName(path);
